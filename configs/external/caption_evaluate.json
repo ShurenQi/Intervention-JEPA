@@ -1,0 +1,21 @@
+{
+  "task": "caption-evaluate",
+  "recipe": {
+    "width": 384,
+    "pad_id": 0,
+    "decode_batch": 32,
+    "max_length": 32
+  },
+  "inputs": {
+    "checkpoint": "outputs/worldrep/external/caption/first/snapshots/step-022640.pt",
+    "vision": "outputs/worldrep/external/features/first/flickr-clean-vision.pt",
+    "references": "outputs/worldrep/external/features/first/flickr-clean-references.json",
+    "maps": [
+      { "solver_seed": 734796314, "map": "outputs/worldrep/external/maps/first/seed-734796314/map.pt" },
+      { "solver_seed": 576165995, "map": "outputs/worldrep/external/maps/first/seed-576165995/map.pt" },
+      { "solver_seed": 2197670066, "map": "outputs/worldrep/external/maps/first/seed-2197670066/map.pt" },
+      { "solver_seed": 839703249, "map": "outputs/worldrep/external/maps/first/seed-839703249/map.pt" },
+      { "solver_seed": 2584932063, "map": "outputs/worldrep/external/maps/first/seed-2584932063/map.pt" }
+    ]
+  }
+}

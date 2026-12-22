@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+title: "Representing and Intervening: A Theory of Dynamic Invariance in World Models"
+message: "If you use this software or theory in your research, please cite our paper."
+type: software
+license: MIT
+repository-code: "https://github.com/ShurenQi/Intervention-JEPA"
+url: "https://github.com/ShurenQi/Intervention-JEPA"
+authors:
+  - family-names: Qi
+    given-names: Shuren
+    affiliation: "City University of Hong Kong"
+  - family-names: Zhang
+    given-names: Tianwei
+    affiliation: "The Chinese University of Hong Kong, Shenzhen"
+  - family-names: Chen
+    given-names: Xiangyu
+    affiliation: "China Telecom TeleAI"
+  - family-names: Wang
+    given-names: Dayang
+    affiliation: "University of Massachusetts Lowell"
+  - family-names: Fan
+    given-names: Fenglei
+    affiliation: "City University of Hong Kong"
+preferred-citation:
+  type: article
+  title: "Representing and Intervening: A Theory of Dynamic Invariance in World Models"
+  authors:
+    - family-names: Qi
+      given-names: Shuren
+    - family-names: Zhang
+      given-names: Tianwei
+    - family-names: Chen
+      given-names: Xiangyu
+    - family-names: Wang
+      given-names: Dayang
+    - family-names: Fan
+      given-names: Fenglei
+  journal: "IEEE Transactions on Pattern Analysis and Machine Intelligence"
+  year: 2026

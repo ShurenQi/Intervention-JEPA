@@ -1,0 +1,12 @@
+{
+  "task": "fit-map",
+  "recipe": {
+    "seed": 734796314,
+    "workers": 8,
+    "mapping_kind": "unpaired"
+  },
+  "inputs": {
+    "vision": "outputs/worldrep/external/features/first/coco-train-vision.pt",
+    "text": "outputs/worldrep/external/features/first/coco-train-text.pt"
+  }
+}

@@ -1,0 +1,33 @@
+seed: 0
+output: outputs/worldrep/dynamics
+bases:
+- joint
+- zero
+inputs:
+  representation_output: outputs/worldrep/representation
+data:
+  train_originals: 8192
+  dev_originals: 128
+  probe_originals: 512
+  box_probe_originals: 2048
+train:
+  batch_size: 256
+  micro_batch_size: 64
+  workers: 4
+  worker_threads: 1
+  prefetch_factor: 1
+  pin_memory: true
+  epochs: 10
+  lr: 0.0003
+  weight_decay: 0.01
+  warmup_fraction: 0.05
+  checkpoint_every_steps: 100
+  gradient_clip: 1.0
+  bf16: false
+evaluation:
+  epochs:
+  - 0
+  - 1
+  - 3
+  - 5
+  - 10

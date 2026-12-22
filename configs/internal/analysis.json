@@ -1,0 +1,29 @@
+{
+  "format": "world-explanation-visuals-v1",
+  "bases": [
+    "joint"
+  ],
+  "output": "relation-explanation",
+  "seed": 921703,
+  "train_originals": 128,
+  "dev_originals": 64,
+  "map_originals": 4,
+  "batch_size": 8,
+  "display_percentiles": [
+    1.0,
+    99.0
+  ],
+  "components": 16,
+  "primitive_names": [
+    "ROT",
+    "MIRROR",
+    "BRIGHTNESS",
+    "CONTRAST"
+  ],
+  "base_paths": {
+    "joint": "outputs/worldrep/representation/joint/checkpoint.pt",
+    "anchor": "outputs/worldrep/representation-anchor/anchor/checkpoint.pt",
+    "zero": "outputs/worldrep/representation/zero/checkpoint.pt"
+  },
+  "include_readout_subspaces": true
+}

@@ -1,0 +1,11 @@
+{
+  "task": "prepare",
+  "recipe": {},
+  "inputs": {
+    "captions_train2014": {
+      "path": "datasets/prh/relation-alignment/coco/annotations/captions_train2014.json",
+      "sha256": "dd8c9636dc11740f956e36728866ea0c4ebe4988dcbdc5e712b7c2267f152d12"
+    },
+    "tokenizer": "bert-base-uncased"
+  }
+}

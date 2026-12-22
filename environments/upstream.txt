@@ -1,0 +1,4 @@
+# Install after external.txt or embedding.txt, with --no-deps.
+-e git+https://github.com/galilai-group/prh-proof.git@a2b9949fa907d4fbe562742d4b1ffa7205ab7427#egg=prh_jepa
+-e git+https://github.com/galilai-group/stable-pretraining.git@ab836bf699a2be712dfcf980a5eb70d36391e876#egg=stable_pretraining
+-e git+https://github.com/dominik-schnaus/unpaired-rosetta.git@fdfad84ea488f29702a61a455be71622c4ff5d49#egg=unpaired_rosetta

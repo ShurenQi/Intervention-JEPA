@@ -1,0 +1,70 @@
+{
+  "task": "train",
+  "recipe": {
+    "protocol": "redblue109",
+    "coverage": 396,
+    "r_support": "update+cal",
+    "steps": 5120,
+    "seed": 43,
+    "arm": "first",
+    "backbone_lr": 1e-06,
+    "head_lr": 0.0001,
+    "fit_weight": 2.5,
+    "nd_weight": 0.025,
+    "warm_mode": "both",
+    "warm_steps": 200,
+    "warm_lr": 0.01,
+    "lamb": 0.02,
+    "clip": 1.0,
+    "pair_count": 32,
+    "r_refresh": 64,
+    "save_every": 128,
+    "snapshots": [
+      0,
+      128,
+      320,
+      640,
+      960,
+      1280,
+      2560,
+      5120
+    ]
+  },
+  "inputs": {
+    "manifest": "outputs/worldrep/external/data/manifest.json",
+    "data_plan": "outputs/worldrep/external/data/text109.json"
+  },
+  "cases": {
+    "seed1-zero": {
+      "recipe": {
+        "seed": 43,
+        "arm": "zero",
+        "backbone_lr": 3e-07
+      },
+      "inputs": {
+        "parent": "outputs/worldrep/external/pretraining109/seed1/last.ckpt"
+      },
+      "metadata": {
+        "scale": 109,
+        "train_seed": 1,
+        "arm": "zero"
+      }
+    },
+    "seed1-first": {
+      "recipe": {
+        "seed": 43,
+        "arm": "first"
+      },
+      "inputs": {
+        "parent": "outputs/worldrep/external/pretraining109/seed1/last.ckpt"
+      },
+      "metadata": {
+        "scale": 109,
+        "train_seed": 1,
+        "arm": "first"
+      }
+    }
+  },
+  "scale": 109,
+  "evaluation_step": 1280
+}

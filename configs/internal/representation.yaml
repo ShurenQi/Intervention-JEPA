@@ -1,0 +1,76 @@
+seed: 0
+output: outputs/worldrep/representation
+pretrained:
+  directory: models/pretrained/lejepa_vits16
+protocol:
+  family: rotation-mirror-v1
+  beta: 0.85
+  gamma: 0.8
+  mu0: 0.5
+  action_radius: 0.1
+  mean: [0.5, 0.5, 0.5]
+  std: [0.25, 0.25, 0.25]
+  image_hw: [224, 224]
+  patch_size: 16
+data:
+  raw: data/imagenet100
+  classes: data/imagenet100/classes.txt
+  index: data/imagenet100/index.json
+  dev_fraction: 0.1
+  view_extent: [0.45, 0.55]
+  shared_blur_probability: 0.2
+  # All four primitives from one start; a new start is sampled each epoch.
+  intervention_contexts: 1
+views:
+  global: 2
+  local: 6
+  local_size: 96
+zero:
+  lamb: 0.05
+  slices: 1024
+  t_max: 3
+  points: 17
+relation:
+  carrier_layer: 6
+  quadrature: endpoint
+  optimizer: joint
+  joint_steps: 32
+train:
+  mode: joint
+  variants: [joint, zero]
+  head_adaptation_steps: 32
+  batch_size: 1536
+  micro_batch_size: 384
+  relation_micro_batch_size: 256
+  lr: 1.0e-5
+  head_lr: 3.0e-4
+  weight_decay: 0.05
+  gradient_clip: 1.0
+  bf16: true
+  workers: 8
+  worker_threads: 1
+  prefetch_factor: 1
+  pin_memory: true
+  stage_on_gpu: true
+  prefer_performance_cores: true
+  calibration_originals: 512
+  calibration_every_steps: 16
+  checkpoint_every_steps: 128
+  gradient_calibration_batches: 2
+  initial_first_order_gradient_fraction: 0.2
+  verify_cache: false
+  auxiliary_workers: 2
+  cache_relation_worlds: true
+  epochs: 100
+  ramp_fraction: 0
+  warmup_fraction: 0.05
+evaluation:
+  originals: 128
+  probe_originals: 512
+  probe_ridge: 0.001
+  category_train_per_class: 20
+  category_dev_per_class: 10
+  every_epoch: true
+rigid_study:
+  train_originals: 512
+  dev_originals: 128

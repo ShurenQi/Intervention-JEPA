@@ -1,0 +1,41 @@
+{
+  "internal": {
+    "representations": {
+      "main": "outputs/worldrep/representation/checks.json",
+      "anchor": "outputs/worldrep/representation-anchor/checks.json",
+      "fitonly": "outputs/worldrep/representation-fitonly/checks.json"
+    },
+    "actions": {
+      "initial": "outputs/worldrep/dynamics/joint/evaluations/epoch-000.json",
+      "joint": "outputs/worldrep/dynamics/joint/evaluations/epoch-010.json"
+    },
+    "decisions": {
+      "single": {
+        "zero": "outputs/worldrep/decisions/zero",
+        "joint": "outputs/worldrep/decisions/joint"
+      },
+      "composite": {
+        "zero": "outputs/worldrep/composite/zero",
+        "joint": "outputs/worldrep/composite/joint"
+      }
+    },
+    "estimation": "outputs/worldrep/estimation/summary.json"
+  },
+  "external": {
+    "references": "configs/data/references.json",
+    "coco": {
+      "33M:frozen": ["outputs/worldrep/external/coco/33m-frozen/summary.json"],
+      "33M:zero": ["outputs/worldrep/external/coco/33m-zero/summary.json"],
+      "33M:first": ["outputs/worldrep/external/coco/33m-first/summary.json"]
+    },
+    "flickr": {
+      "33M:frozen": ["outputs/worldrep/external/flickr/33m-frozen/summary.json"],
+      "33M:zero": ["outputs/worldrep/external/flickr/33m-zero/summary.json"],
+      "33M:first": ["outputs/worldrep/external/flickr/33m-first/summary.json"]
+    },
+    "caption": {
+      "33M:zero": ["outputs/worldrep/external/caption-eval/33m-zero/summary.json"],
+      "33M:first": ["outputs/worldrep/external/caption-eval/33m-first/summary.json"]
+    }
+  }
+}

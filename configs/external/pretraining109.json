@@ -1,0 +1,96 @@
+{
+  "task": "pretrain",
+  "recipe": {
+    "backend": "native-eight-rank-recompute",
+    "global_batch": 2048,
+    "snapshot_steps": [
+      58584,
+      214808,
+      439380
+    ],
+    "environment": {
+      "PRH_RECAP": "datasets/prh/official/recap",
+      "OMP_NUM_THREADS": "4"
+    },
+    "arguments": [
+      "--arch",
+      "base",
+      "--modality",
+      "text",
+      "--caption-views",
+      "--devices",
+      "8",
+      "--nodes",
+      "1",
+      "--shard-data",
+      "--batch-size",
+      "256",
+      "--workers",
+      "4",
+      "--lr",
+      "2e-4",
+      "--clip",
+      "1",
+      "--lamb",
+      ".01",
+      "--max-len",
+      "64",
+      "--epochs",
+      "90",
+      "--val-every",
+      "4",
+      "--seed",
+      "1",
+      "--data",
+      "recaptext:4627",
+      "--epoch-size",
+      "10000000"
+    ]
+  },
+  "inputs": {},
+  "scale": 109,
+  "cases": {
+    "seed1": {
+      "recipe": {
+        "arguments": [
+          "--arch",
+          "base",
+          "--modality",
+          "text",
+          "--caption-views",
+          "--devices",
+          "8",
+          "--nodes",
+          "1",
+          "--shard-data",
+          "--batch-size",
+          "256",
+          "--workers",
+          "4",
+          "--lr",
+          "2e-4",
+          "--clip",
+          "1",
+          "--lamb",
+          ".01",
+          "--max-len",
+          "64",
+          "--epochs",
+          "90",
+          "--val-every",
+          "4",
+          "--seed",
+          "1",
+          "--data",
+          "recaptext:4627",
+          "--epoch-size",
+          "10000000"
+        ]
+      },
+      "metadata": {
+        "scale": 109,
+        "train_seed": 1
+      }
+    }
+  }
+}

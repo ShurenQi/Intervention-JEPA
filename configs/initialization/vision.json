@@ -1,0 +1,57 @@
+{
+  "repo": "OK-AI/lejepa-vits16-pretrain-in1k",
+  "revision": "cc7022877d51494709ef398d437fb8619349e0f9",
+  "file": "model.safetensors",
+  "bytes": 107142216,
+  "sha256": "bdbd5c84f2a4812d6b35cbff003dc0d15e05689b9dce385ce7e286d9cb805f76",
+  "architecture": {
+    "architectures": [
+      "ViTv2"
+    ],
+    "model_type": "vitv2",
+    "auto_map": {
+      "AutoConfig": "configuration_vitv2.ViTv2Config",
+      "AutoModel": "modelling_vitv2.ViTv2PretrainedModel"
+    },
+    "image_size": 224,
+    "patch_size": 16,
+    "embed_dim": 384,
+    "depth": 12,
+    "num_heads": 6,
+    "mlp_ratio": 4,
+    "num_register_tokens": 0,
+    "init_values": null
+  },
+  "preprocessor": {
+    "crop_size": {
+      "height": 224,
+      "width": 224
+    },
+    "do_center_crop": true,
+    "do_convert_rgb": true,
+    "do_normalize": true,
+    "do_rescale": true,
+    "do_resize": true,
+    "image_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "image_processor_type": "BitImageProcessor",
+    "image_std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "resample": 3,
+    "rescale_factor": 0.00392156862745098,
+    "size": {
+      "shortest_edge": 256
+    }
+  },
+  "projector": "pretrained 384 -> 2048 -> 2048 -> 64, GELU, no BN, no normalized last layer",
+  "pretrain_epochs": 300,
+  "pretrain_dataset": "ImageNet-1K TRAIN as declared by publisher and public loader; our DEV originals may have been seen in zero-order pretraining",
+  "training_code_repo": "https://github.com/Open-Knowledge-AI/lite_ssl",
+  "training_code_revision": "6ad846c891f644f09a255dd75c8ada6fb7247057"
+}

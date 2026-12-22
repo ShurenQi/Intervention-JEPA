@@ -1,0 +1,122 @@
+{
+  "task": "train",
+  "recipe": {
+    "protocol": "redblue33",
+    "coverage": 198,
+    "r_support": "cal58",
+    "steps": 1280,
+    "seed": 42,
+    "arm": "first",
+    "backbone_lr": 1e-07,
+    "head_lr": 1e-07,
+    "fit_weight": 0.1,
+    "nd_weight": 0.05,
+    "warm_mode": "source",
+    "warm_steps": 200,
+    "warm_lr": 0.01,
+    "lamb": 0.02,
+    "clip": 1.0,
+    "pair_count": 32,
+    "r_refresh": 64,
+    "save_every": 128,
+    "snapshots": [
+      0,
+      128,
+      320,
+      640,
+      960,
+      1280
+    ]
+  },
+  "inputs": {
+    "manifest": "outputs/worldrep/external/data/manifest.json"
+  },
+  "cases": {
+    "seed0-zero": {
+      "recipe": {
+        "seed": 42,
+        "arm": "zero"
+      },
+      "inputs": {
+        "parent": "outputs/worldrep/external/pretraining33/seed0/last.ckpt"
+      },
+      "metadata": {
+        "scale": 33,
+        "train_seed": 0,
+        "arm": "zero"
+      }
+    },
+    "seed0-first": {
+      "recipe": {
+        "seed": 42,
+        "arm": "first"
+      },
+      "inputs": {
+        "parent": "outputs/worldrep/external/pretraining33/seed0/last.ckpt"
+      },
+      "metadata": {
+        "scale": 33,
+        "train_seed": 0,
+        "arm": "first"
+      }
+    },
+    "seed1-zero": {
+      "recipe": {
+        "seed": 43,
+        "arm": "zero"
+      },
+      "inputs": {
+        "parent": "outputs/worldrep/external/pretraining33/seed1/last.ckpt"
+      },
+      "metadata": {
+        "scale": 33,
+        "train_seed": 1,
+        "arm": "zero"
+      }
+    },
+    "seed1-first": {
+      "recipe": {
+        "seed": 43,
+        "arm": "first"
+      },
+      "inputs": {
+        "parent": "outputs/worldrep/external/pretraining33/seed1/last.ckpt"
+      },
+      "metadata": {
+        "scale": 33,
+        "train_seed": 1,
+        "arm": "first"
+      }
+    },
+    "seed2-zero": {
+      "recipe": {
+        "seed": 44,
+        "arm": "zero"
+      },
+      "inputs": {
+        "parent": "outputs/worldrep/external/pretraining33/seed2/last.ckpt"
+      },
+      "metadata": {
+        "scale": 33,
+        "train_seed": 2,
+        "arm": "zero"
+      }
+    },
+    "seed2-first": {
+      "recipe": {
+        "seed": 44,
+        "arm": "first"
+      },
+      "inputs": {
+        "parent": "outputs/worldrep/external/pretraining33/seed2/last.ckpt"
+      },
+      "metadata": {
+        "scale": 33,
+        "train_seed": 2,
+        "arm": "first"
+      }
+    }
+  },
+  "scale": 33,
+  "evaluation_step": 1280
+}

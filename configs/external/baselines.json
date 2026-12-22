@@ -1,0 +1,70 @@
+{
+  "task": "prepare-features",
+  "recipe": {
+    "kind": "jepa",
+    "batch_size": 128,
+    "image_batch_size": 64
+  },
+  "inputs": {
+    "checkpoint": "outputs/worldrep/external/posttraining33/seed0-first/last.ckpt",
+    "captions_train2014": {
+      "path": "datasets/prh/relation-alignment/coco/annotations/captions_train2014.json",
+      "sha256": "dd8c9636dc11740f956e36728866ea0c4ebe4988dcbdc5e712b7c2267f152d12"
+    },
+    "captions_val2014": {
+      "path": "datasets/prh/relation-alignment/coco/annotations/captions_val2014.json",
+      "sha256": "7da4cc45cb76ee1642d163e846e1e0a33feffac2e841c9c426d585ea499165a4"
+    },
+    "coco_train_images": "datasets/prh/relation-alignment/coco/train2014",
+    "coco_val_images": "datasets/prh/relation-alignment/coco/val2014",
+    "flickr_annotations": "datasets/prh/official/flickr30k/flickr_annotations_30k.csv",
+    "flickr_images": "datasets/prh/official/flickr30k/flickr30k-images",
+    "manifest": "outputs/worldrep/external/data/manifest.json"
+  },
+  "cases": {
+    "mpnet": {
+      "recipe": {
+        "kind": "mpnet"
+      },
+      "inputs": {
+        "checkpoint": "sentence-transformers/all-mpnet-base-v2"
+      },
+      "metadata": {
+        "method": "MPNet"
+      }
+    },
+    "clip": {
+      "recipe": {
+        "kind": "clip"
+      },
+      "inputs": {
+        "checkpoint": "openai/clip-vit-base-patch32"
+      },
+      "metadata": {
+        "method": "CLIP"
+      }
+    },
+    "qwen": {
+      "recipe": {
+        "kind": "qwen"
+      },
+      "inputs": {
+        "checkpoint": "Qwen/Qwen3-8B"
+      },
+      "metadata": {
+        "method": "Qwen3-8B"
+      }
+    },
+    "qwen_embedding": {
+      "recipe": {
+        "kind": "qwen_embedding"
+      },
+      "inputs": {
+        "checkpoint": "Qwen/Qwen3-Embedding-8B"
+      },
+      "metadata": {
+        "method": "Qwen3-8B (Emb.)"
+      }
+    }
+  }
+}

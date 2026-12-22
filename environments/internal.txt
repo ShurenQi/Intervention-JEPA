@@ -1,0 +1,9 @@
+# Python 3.10; Linux, CUDA 12.8
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.8.0+cu128
+torchvision==0.23.0+cu128
+numpy==1.24.4
+pillow==12.2.0
+scipy==1.15.3
+safetensors==0.8.0
+PyYAML==6.0.3

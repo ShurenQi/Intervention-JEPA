@@ -1,0 +1,133 @@
+{
+  "task": "pretrain",
+  "recipe": {
+    "backend": "native",
+    "global_batch": 256,
+    "snapshot_steps": [
+      31248,
+      84375,
+      156250,
+      312480
+    ],
+    "arguments": [
+      "--arch",
+      "small",
+      "--modality",
+      "text",
+      "--caption-views",
+      "--lr",
+      "1e-4",
+      "--clip",
+      "1.0",
+      "--max-len",
+      "64",
+      "--epoch-size",
+      "1000000",
+      "--data",
+      "recaptext:500",
+      "--epochs",
+      "80",
+      "--val-every",
+      "8",
+      "--seed",
+      "0"
+    ]
+  },
+  "cases": {
+    "seed0": {
+      "recipe": {
+        "arguments": [
+          "--arch",
+          "small",
+          "--modality",
+          "text",
+          "--caption-views",
+          "--lr",
+          "1e-4",
+          "--clip",
+          "1.0",
+          "--max-len",
+          "64",
+          "--epoch-size",
+          "1000000",
+          "--data",
+          "recaptext:500",
+          "--epochs",
+          "80",
+          "--val-every",
+          "8",
+          "--seed",
+          "0"
+        ]
+      },
+      "metadata": {
+        "scale": 33,
+        "train_seed": 0
+      }
+    },
+    "seed1": {
+      "recipe": {
+        "arguments": [
+          "--arch",
+          "small",
+          "--modality",
+          "text",
+          "--caption-views",
+          "--lr",
+          "1e-4",
+          "--clip",
+          "1.0",
+          "--max-len",
+          "64",
+          "--epoch-size",
+          "1000000",
+          "--data",
+          "recaptext:500",
+          "--epochs",
+          "80",
+          "--val-every",
+          "8",
+          "--seed",
+          "1"
+        ]
+      },
+      "metadata": {
+        "scale": 33,
+        "train_seed": 1
+      }
+    },
+    "seed2": {
+      "recipe": {
+        "arguments": [
+          "--arch",
+          "small",
+          "--modality",
+          "text",
+          "--caption-views",
+          "--lr",
+          "1e-4",
+          "--clip",
+          "1.0",
+          "--max-len",
+          "64",
+          "--epoch-size",
+          "1000000",
+          "--data",
+          "recaptext:500",
+          "--epochs",
+          "80",
+          "--val-every",
+          "8",
+          "--seed",
+          "2"
+        ]
+      },
+      "metadata": {
+        "scale": 33,
+        "train_seed": 2
+      }
+    }
+  },
+  "inputs": {},
+  "scale": 33
+}

@@ -1,0 +1,77 @@
+{
+  "references": [
+    {
+      "table": 7,
+      "arm": "CLIP B/32",
+      "source": "https://github.com/galilai-group/prh-proof/blob/a2b9949fa907d4fbe562742d4b1ffa7205ab7427/paper/data/pairfree.csv",
+      "units": "raw",
+      "metrics": {
+        "foscttm": { "mean": 0.006459835305089458, "sample_sd": 0.001374312906924683, "n": 5 },
+        "CIFAR-10": { "mean": 0.8402159929275512, "sample_sd": 0.05175018747114439, "n": 5 },
+        "CIFAR-100": { "mean": 0.6700600028038025, "sample_sd": 0.01430795677134101, "n": 5 },
+        "ImageNet-100": { "mean": 0.6873999953269958, "sample_sd": 0.01794936726791812, "n": 5 }
+      }
+    },
+    {
+      "table": 7,
+      "arm": "MPNet",
+      "source": "https://github.com/galilai-group/prh-proof/blob/a2b9949fa907d4fbe562742d4b1ffa7205ab7427/paper/data/pairfree.csv",
+      "units": "raw",
+      "metrics": {
+        "foscttm": { "mean": 0.0429859142066706, "sample_sd": 0.04809206698045282, "n": 5 },
+        "CIFAR-10": { "mean": 0.7023520112037659, "sample_sd": 0.10376996624670527, "n": 5 },
+        "CIFAR-100": { "mean": 0.45587599873542783, "sample_sd": 0.14076186470993854, "n": 5 },
+        "ImageNet-100": { "mean": 0.45392000675201416, "sample_sd": 0.11235618085118233, "n": 5 }
+      }
+    },
+    {
+      "table": 7,
+      "arm": "Qwen3-8B",
+      "source": "https://github.com/galilai-group/prh-proof/blob/a2b9949fa907d4fbe562742d4b1ffa7205ab7427/paper/data/pairfree.csv",
+      "units": "raw",
+      "metrics": {
+        "foscttm": { "mean": 0.018030891891954233, "sample_sd": 0.001987921284362447, "n": 5 },
+        "CIFAR-10": { "mean": 0.8342719793319702, "sample_sd": 0.028558524853769973, "n": 5 },
+        "CIFAR-100": { "mean": 0.6173199892044068, "sample_sd": 0.013914341239773627, "n": 5 },
+        "ImageNet-100": { "mean": 0.4759200096130371, "sample_sd": 0.02202798539978043, "n": 5 }
+      }
+    },
+    {
+      "table": 7,
+      "arm": "Qwen3-8B (Emb.)",
+      "source": "https://github.com/galilai-group/prh-proof/blob/a2b9949fa907d4fbe562742d4b1ffa7205ab7427/paper/data/pairfree.csv",
+      "units": "raw",
+      "metrics": {
+        "foscttm": { "mean": 0.062375702508660494, "sample_sd": 0.0546146332353064, "n": 5 },
+        "CIFAR-10": { "mean": 0.6416079998016357, "sample_sd": 0.057517127202264394, "n": 5 },
+        "CIFAR-100": { "mean": 0.43395999670028684, "sample_sd": 0.11885489110564744, "n": 5 },
+        "ImageNet-100": { "mean": 0.3958400070667267, "sample_sd": 0.13399988850788977, "n": 5 }
+      }
+    },
+    {
+      "table": 7,
+      "arm": "Next-token BERT (109M)",
+      "source": "https://github.com/galilai-group/prh-proof/blob/a2b9949fa907d4fbe562742d4b1ffa7205ab7427/paper/data/pairfree.csv",
+      "units": "raw",
+      "metrics": {
+        "foscttm": { "mean": 0.2872741006422875, "sample_sd": 0.16166644833655636, "n": 15 },
+        "CIFAR-10": { "mean": 0.2549293319384257, "sample_sd": 0.1604298920992786, "n": 15 },
+        "CIFAR-100": { "mean": 0.19926266620556513, "sample_sd": 0.13147593764948787, "n": 15 },
+        "ImageNet-100": { "mean": 0.2031733346482118, "sample_sd": 0.14997754173745703, "n": 15 }
+      }
+    },
+    {
+      "table": 7,
+      "arm": "Procrustes",
+      "source": "https://arxiv.org/abs/2610.39302",
+      "source_label": "Reported ranges across text encoders, as cited in Table 7",
+      "units": "display",
+      "metrics": {
+        "foscttm": { "range": [20, 50] },
+        "CIFAR-10": { "range": [83, 92] },
+        "CIFAR-100": { "range": [65, 85] },
+        "ImageNet-100": { "range": [57, 88] }
+      }
+    }
+  ]
+}

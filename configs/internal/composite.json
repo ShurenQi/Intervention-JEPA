@@ -1,0 +1,100 @@
+{
+  "study": "composite-counterfactual-use-v1",
+  "seed": 0,
+  "bases": [
+    "joint",
+    "zero"
+  ],
+  "output": "composite-counterfactual-use",
+  "inputs": {
+    "completed_epoch": 10,
+    "readout": "balanced_TRAIN_q",
+    "action_outputs": {
+      "joint": "outputs/worldrep/dynamics",
+      "zero": "outputs/worldrep/dynamics"
+    }
+  },
+  "queries": [
+    {
+      "name": "ROT_2",
+      "word": [
+        "ROT",
+        "ROT"
+      ]
+    },
+    {
+      "name": "ROT_3",
+      "word": [
+        "ROT",
+        "ROT",
+        "ROT"
+      ]
+    },
+    {
+      "name": "ROT_MIRROR",
+      "word": [
+        "ROT",
+        "MIRROR"
+      ]
+    },
+    {
+      "name": "MIRROR_ROT",
+      "word": [
+        "MIRROR",
+        "ROT"
+      ]
+    },
+    {
+      "name": "BRIGHTNESS_CONTRAST",
+      "word": [
+        "BRIGHTNESS",
+        "CONTRAST"
+      ]
+    },
+    {
+      "name": "CONTRAST_BRIGHTNESS",
+      "word": [
+        "CONTRAST",
+        "BRIGHTNESS"
+      ]
+    },
+    {
+      "name": "ROT_BRIGHTNESS",
+      "word": [
+        "ROT",
+        "BRIGHTNESS"
+      ]
+    },
+    {
+      "name": "MIRROR_CONTRAST",
+      "word": [
+        "MIRROR",
+        "CONTRAST"
+      ]
+    }
+  ],
+  "dev_originals": 1024,
+  "candidate_fraction": 0.6,
+  "batch_size": 8,
+  "encoder_batch_size": 16,
+  "tie_tolerance": 1e-12,
+  "save_predicted_candidate_costs": true,
+  "order_controls": {
+    "methods": [
+      "wrong_order_lhs",
+      "wrong_order_rhs"
+    ],
+    "queries": [
+      "ROT_MIRROR",
+      "MIRROR_ROT",
+      "BRIGHTNESS_CONTRAST",
+      "CONTRAST_BRIGHTNESS"
+    ],
+    "replacement": "reverse channel R order only; retain physical word, spatial maps and transported actions"
+  },
+  "evaluation": {
+    "bootstrap_repetitions": 1000,
+    "confidence": 0.95,
+    "bootstrap_unit": "original"
+  }
+}
