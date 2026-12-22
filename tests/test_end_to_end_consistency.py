@@ -166,7 +166,7 @@ class EndToEndConsistencyTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"Command {args} failed: {proc.stderr}")
 
-        for rel in ("README.md", "pyproject.toml", "CITATION.cff", "configs/paper/experiments.json"):
+        for rel in ("pyproject.toml", "CITATION.cff", "configs/paper/experiments.json"):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIn(REPO_URL, text, f"Missing repository URL in {rel}")
 

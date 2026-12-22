@@ -9,34 +9,32 @@
 
 ### Abstract
 
-A central problem in world modeling is learning representations reflecting physical laws. Unlike pixel or 3D reconstruction, the Joint-Embedding Predictive Architecture (JEPA) predicts states in a compact latent space, yet remains confined to passive observation on the *ladder of causation*: under combinatorial change, scaling passive data cannot ensure prediction in unseen conditions. Reliable generalization hinges on **dynamic invariance**—ensuring latent rollouts preserve physical equivalence laws under change beyond fitting observed trajectories. Ascending from observation to intervention, we generalize JEPA to *Intervention JEPA*: pairing the same instance before and after controlled changes extends learning from *zeroth-order states* to reusable *first-order interventional relations*, supporting *second-order dynamic invariance*.
+A central problem in world modeling is learning representations reflecting physical laws. Unlike pixel or 3D reconstruction, the Joint-Embedding Predictive Architecture (JEPA) predicts states in a compact latent space, yet remains confined to passive observation on the *ladder of causation*: under combinatorial change, scaling passive data cannot ensure prediction in unseen conditions. Reliable generalization hinges on **dynamic invariance**—ensuring latent rollouts preserve physical equivalence laws under change beyond fitting observed trajectories. Ascending from observation to intervention, we generalize JEPA to *Intervention JEPA*: pairing the same instance before and after controlled changes extends learning from *zeroth-order states* to reusable *first-order interventional relations*, supporting *second-order dynamic invariance*. We (1) formalize dynamic invariance to unify within-representation *compositionality*, *constancy*, and *counterfactuality* with cross-representation *Platonic consistency*; (2) realize first-order relations as latent operators via differential-geometric *gauge* and *connection*, yielding closed-form solvability, statistical learnability, and nontriviality; and (3) prove zeroth- and first-order learning bound active prediction risk while shared interventions guarantee Platonic representation consistency. Controlled visual-world and natural image–text experiments validate composition, constancy, and counterfactual action selection, substantially outperforming standard JEPA, Next-token BERT, MPNet, and Qwen3-8B in unpaired consistency, alignment stability, scaling efficiency, and zero-shot classification, retrieval, and generation, supporting the Platonic Representation Hypothesis.
 
-1. **Formalization.** We formalize dynamic invariance as pathway equivalence between physical evolution and latent rollout, unifying within-representation *compositionality*, *constancy*, and *counterfactuality* with cross-representation *Platonic consistency*.
-2. **Method.** We realize first-order relations as latent operators via differential-geometric *gauge* and *connection*, yielding closed-form solvability, statistical learnability, and dual collapse prevention within a joint objective.
-3. **Theory and Experiments.** We prove zeroth- and first-order learning jointly bound active prediction risk while shared interventions guarantee Platonic representation consistency via symmetry breaking. Controlled visual-world and natural image–text experiments validate composition, constancy, and counterfactual action selection, substantially outperforming standard JEPA, Next-token BERT, MPNet, and Qwen3-8B in unpaired consistency, alignment stability, scaling efficiency, and zero-shot classification, retrieval, and generation, supporting the Platonic Representation Hypothesis.
+## 2. Project structure
 
-## 2. Core files and components
+### Core method, models, and data
 
-### Method and model definitions
-
-| File | Description |
+| Path | Description |
 | --- | --- |
-| `src/worldrep/methods/intervention.py` | Closed-form orthogonal connection `orthogonal_fit` / `orthogonal_relation`, nullspace completion `polar_nearest_identity`, transport `transport`, and joint objective `first_order_objective` |
-| `src/worldrep/methods/baselines/lejepa.py` | Zeroth-order LeJEPA and SIGReg objective |
-| `src/worldrep/methods/vision/` | Spatial correspondence, visible-region risks, and outcome-aware Cayley refinement on $\mathrm{O}(d)$ |
-| `src/worldrep/methods/text/` | Sentence-level feature and category/color outcome risks |
-| `src/worldrep/models/` | Vision encoder (`LeJEPAVisionEncoder`), text encoder adapters, action predictor (`ActionPredictor`), and `OutcomeHead` |
+| `src/worldrep/methods/intervention.py` | Shared orthogonal connection, transport, and first-order objective |
+| `src/worldrep/methods/baselines/lejepa.py` | Zeroth-order LeJEPA and SIGReg baseline |
+| `src/worldrep/methods/vision/` | Visual spatial correspondence and Cayley refinement |
+| `src/worldrep/methods/text/` | Text feature and outcome losses |
+| `src/worldrep/models/` | Vision/text encoders, action predictor, and outcome head |
+| `src/worldrep/data/` | Controlled visual worlds and image–text datasets |
 
-### Experiments, configs, and reporting
+### Experiments, configs, and utilities
 
-| File | Description |
+| Path | Description |
 | --- | --- |
-| `examples/minimal_intervention_jepa.py` | Self-contained CPU toy example verifying $O(1/n)$ learnability, zero-shot compositionality, and cross-modal symmetry breaking |
-| `src/worldrep/experiments/internal/` | Controlled visual-world track: representation ablation, compositionality, finite-sample estimation, action dynamics, and counterfactual action selection (Tables 2, 3, 5, 6; Fig. 6) |
-| `src/worldrep/experiments/external/` | Natural image–text track: text JEPA pretraining, Intervention JEPA post-training, unpaired mapping, COCO/Flickr30k transfer, filtered OOD splits, and caption decoding (Tables 7–9; Fig. 13) |
-| `src/worldrep/reporting/` | LaTeX (`.tex`), Markdown (`.md`), and JSON builders for core tables and figure summaries |
-| `configs/` | Minimal recipes and [`configs/paper/experiments.json`](configs/paper/experiments.json) / [`configs/paper/results.example.json`](configs/paper/results.example.json) |
-| `docs/` | [`docs/PAPER_CODE_MAP.md`](docs/PAPER_CODE_MAP.md) and [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md) |
+| `examples/minimal_intervention_jepa.py` | Self-contained CPU toy example |
+| `src/worldrep/experiments/internal/` | Controlled visual-world experiments (Tables 2, 3, 5, 6; Fig. 6) |
+| `src/worldrep/experiments/external/` | Natural image–text experiments (Tables 7–9; Fig. 13) |
+| `src/worldrep/reporting/` | LaTeX, Markdown, and JSON summary builders |
+| `configs/` | Experiment recipes and paper result index |
+| `docs/` | Paper-to-code map and implementation notes |
+| `tests/` | Architecture, unit, and reproducibility tests |
 
 ## 3. Quick start and toy example
 
@@ -176,11 +174,10 @@ python -m unittest discover -s tests -v
 
 ```bibtex
 @misc{qi2026representing,
-  title        = {Representing and Intervening: A Theory of Dynamic Invariance in World Models},
-  author       = {Qi, Shuren and Zhang, Tianwei and Chen, Xiangyu and Wang, Dayang and Fan, Fenglei},
-  howpublished = {Preprint},
-  year         = {2026},
-  url          = {https://github.com/ShurenQi/Intervention-JEPA}
+  title  = {Representing and Intervening: A Theory of Dynamic Invariance in World Models},
+  author = {Qi, Shuren and Zhang, Tianwei and Chen, Xiangyu and Wang, Dayang and Fan, Fenglei},
+  year   = {2026},
+  note   = {Preprint}
 }
 ```
 
