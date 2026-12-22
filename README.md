@@ -85,7 +85,7 @@ torchrun --nproc_per_node=4 -m worldrep internal representation \
   --workspace "$PWD" --output outputs/worldrep/representation --device cuda
 ```
 
-Switch to `configs/internal/representation_anchor.yaml` for the Anchor Only ablation, or run `worldrep internal fitonly --action train --config configs/internal/fitonly.json` for Fit Only. Downstream estimation, dynamics, and counterfactual action selection use the trained checkpoints:
+Switch to `configs/internal/representation_anchor.yaml` for the Anchor Only ablation, or run `worldrep internal fitonly --action train --config configs/internal/fitonly.json --output outputs/worldrep/representation-fitonly --device cuda` for Fit Only. Downstream estimation, dynamics, and counterfactual action selection use the trained checkpoints:
 
 ```bash
 worldrep internal estimation --action evaluate --base joint --output outputs/worldrep/estimation --device cuda
