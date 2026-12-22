@@ -1,5 +1,3 @@
-"""Load committed representation checkpoints for evaluation."""
-
 import json
 from pathlib import Path
 from worldrep.common.io import sha256
@@ -108,7 +106,6 @@ def _evaluations(record, step):
 
 
 def load_stopped_run(root, *, lock_held=False):
-    """Load the last committed checkpoint of each arm under a run lock."""
     if not lock_held:
         raise ValueError("Caller must hold the stopped run .run.lock")
     root = Path(root).resolve()

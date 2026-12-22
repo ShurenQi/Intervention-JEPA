@@ -1,17 +1,3 @@
-"""Core Intervention JEPA primitives: shared orthogonal connection & first-order objective.
-
-Implements the shared numerical core of Section 2.2 ("Representing and Intervening:
-A Theory of Dynamic Invariance in World Models") used identically across visual and
-textual modalities:
-  - ``orthogonal_fit`` / ``orthogonal_relation``: Closed-form Procrustes solver for
-    the shared orthogonal connection ``R_g in O(d)`` (Definition 5, Proposition 3, Eq. 21).
-  - ``transport``: Intervention connection ``Gamma_g(U) = R_g U S_g`` in row-carrier
-    convention (``U @ R.T`` followed by optional spatial correspondence ``S_g``).
-  - ``first_order_objective``: First-order fitting risk ``L_fit^(1)`` and outcome
-    anchoring nondegeneracy risk ``L_nd^(1)`` evaluated on the same transported endpoint
-    (Definition 6, Algorithm 1).
-"""
-
 import math
 import numpy as np
 import torch
@@ -19,12 +5,6 @@ from contextlib import nullcontext
 
 
 def orthogonal_fit(cross, *, identity_completion=False, rcond=1e-10):
-    """Estimate R_g from a matched cross moment C.
-
-    Identity-nearest completion uses an FP64 NumPy factorization.
-    The spatial estimator uses a Torch SVD initialization;
-    its outcome-aware Cayley refinement is applied by the visual adapter.
-    """
     if identity_completion:
         return polar_nearest_identity(cross, rcond)[0]
     left, _, right = torch.linalg.svd(cross)
@@ -32,12 +12,6 @@ def orthogonal_fit(cross, *, identity_completion=False, rcond=1e-10):
 
 
 def transport(U, R, *, primitive_ids=None, spatial=None, fp32=False):
-    """Apply Gamma_g U = R_g U S_g in the row-carrier convention.
-
-    A single R acts on sentence rows; primitive_ids select channel relations
-    per original. The optional spatial operator applies the known S_g after
-    channel transport. The estimated R is fixed during this update.
-    """
     if primitive_ids is not None and (
         U.ndim != 3
         or min(U.shape) < 1
@@ -84,13 +58,6 @@ def first_order_objective(
     spatial=None,
     fp32=False,
 ):
-    """Compute L_fit^(1) and L_nd^(1) from the same predicted endpoint.
-
-    Gamma_g predicts Ug from U0, then q_tau reads the source and transported
-    carriers. feature_error and outcome_error keep each modality's empirical
-    risk and observed labels. joint_readout evaluates both carriers in one
-    concatenated readout; otherwise the two carriers are read in sequence.
-    """
     transported = transport(
         U0, R, primitive_ids=primitive_ids, spatial=spatial, fp32=fp32
     )
@@ -111,7 +78,6 @@ def first_order_objective(
 
 
 def orthogonal_relation(source, target):
-    """Fit a column-vector relation R with target rows approximated by source @ R.T."""
     if source.ndim != 2 or source.shape != target.shape or len(source) < 2:
         raise ValueError("Need equally shaped matched representation rows")
     cross = target.detach().double().cpu().T @ source.detach().double().cpu()
@@ -122,14 +88,6 @@ def orthogonal_relation(source, target):
 
 
 def polar_nearest_identity(cross, rcond=1e-10):
-    """Return the orthogonal fit, singular values and numerical rank in FP64.
-
-    For cross-covariance C = U S V.T of rank r, all least-squares fits have
-    form Ur Vr.T + U0 Q V0.T. Choosing Q = polar(U0.T @ V0) gives the fit
-    nearest the identity in Frobenius norm. Singular values below the relative
-    cutoff are treated as zero. Completion is nonunique when the nullspace
-    overlap is singular.
-    """
     relation, singular, rank, _ = _polar_identity_details(cross, rcond)
     return relation, singular, rank
 

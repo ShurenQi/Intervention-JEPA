@@ -1,5 +1,3 @@
-"""Multi-view LeJEPA samples and matched intervention endpoints."""
-
 from dataclasses import dataclass, replace, fields, is_dataclass
 import hashlib
 from PIL import Image
@@ -174,7 +172,6 @@ class LeJEPAData(Dataset):
 
 
 class ZeroOrderData(LeJEPAData):
-    """LeJEPA view samples with relation endpoints omitted."""
 
     def __getitem__(self, index):
         record = self.worlds.records[index]

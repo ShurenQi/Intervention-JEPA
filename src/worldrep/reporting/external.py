@@ -1,12 +1,3 @@
-"""Reporting builders for cross-representation Platonic consistency results (Section 3.2).
-
-Produces English IEEEtran LaTeX tables (with \\cite), Markdown summaries, and JSON for:
-  - Table 7: Unpaired Platonic consistency on COCO and zero-shot visual classification
-  - Table 8: Zero-shot retrieval and caption generation transfer on Flickr30k
-  - Table 9: Generalization beyond intervened words & categories on filtered Flickr30k splits
-  - Fig. 13: Unpaired alignment stability across independent solver runs (min/Q25/mean/Q75/max)
-"""
-
 import json
 from pathlib import Path
 from statistics import mean, stdev
@@ -92,7 +83,6 @@ def _fmt_tex(stat, *, italic=False, bold=False):
 
 
 def _collect_coco_entry(root, paths):
-    """Aggregate one or more score-coco summary.json files across seeds."""
     keys = ("foscttm", "CIFAR-10", "CIFAR-100", "ImageNet-100")
     scales = {"foscttm": 1e4, "CIFAR-10": 100.0, "CIFAR-100": 100.0, "ImageNet-100": 100.0}
     buckets = {k: [] for k in keys}
@@ -106,7 +96,6 @@ def _collect_coco_entry(root, paths):
 
 
 def _collect_flickr_entry(root, paths, group="full"):
-    """Aggregate one or more score-flickr summary.json files for a given split."""
     buckets = {"foscttm": [], "r1": []}
     for path in paths:
         payload = _read_json(_resolve(root, path))
@@ -123,7 +112,6 @@ def _collect_flickr_entry(root, paths, group="full"):
 
 
 def _collect_caption_entry(root, paths):
-    """Aggregate one or more caption-evaluate summary.json files."""
     buckets = {"CIDEr": [], "BLEU-4": []}
     for path in paths:
         payload = _read_json(_resolve(root, path))
@@ -174,7 +162,6 @@ def _render_ieee_table(caption, label, colspec, headers, body_lines):
 
 
 def _load_table7_references(root, spec):
-    """Load cited Table 7 baselines from configs/data/references.json when provided."""
     ref_path = spec.get("references")
     if not ref_path:
         return {}
@@ -204,7 +191,6 @@ def _load_table7_references(root, spec):
 
 
 def build_table7_coco(root, spec):
-    """Table 7: Unpaired Platonic consistency on COCO and zero-shot classification."""
     entries = dict(_load_table7_references(root, spec))
     entries.update(spec.get("coco", {}))
     if not entries:
@@ -293,7 +279,6 @@ def build_table7_coco(root, spec):
 
 
 def build_table8_flickr(root, spec):
-    """Table 8: Flickr30k consistency, zero-shot retrieval, and caption generation."""
     flickr = spec.get("flickr", {})
     caption = spec.get("caption", {})
     if not flickr and not caption:
@@ -387,7 +372,6 @@ def build_table8_flickr(root, spec):
 
 
 def build_table9_ood(root, spec):
-    """Table 9: Generalization beyond intervened words & categories on filtered Flickr30k splits."""
     flickr = spec.get("flickr", {})
     if not flickr:
         return None
@@ -474,7 +458,6 @@ def build_table9_ood(root, spec):
 
 
 def build_fig13_stability(table7, table8, table9):
-    """Fig. 13: Multi-seed unpaired alignment stability distributions (Proposition 8)."""
     panels = {}
     if table7 is not None:
         panels["coco"] = {
@@ -502,7 +485,6 @@ def build_fig13_stability(table7, table8, table9):
 
 
 def build(root, spec, output):
-    """Build Tables 7-9 and Fig. 13 stability data from external evaluation outputs."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     artifacts = {}

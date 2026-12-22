@@ -1,6 +1,3 @@
-"""Deterministic batch partitioning."""
-
-
 def partition(n, worker, workers):
     if not isinstance(n, int) or n < 0 or not 0 <= worker < workers:
         raise ValueError("Invalid partition size or worker index")
@@ -10,7 +7,6 @@ def partition(n, worker, workers):
 
 
 class ShardedBatches:
-    """Partition shuffled global batches across ranks without padding."""
 
     def __init__(self, batches, worker, workers):
         self.batches, self.worker, self.workers = batches, worker, workers

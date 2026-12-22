@@ -1,8 +1,3 @@
-"""Goal-conditioned action choice with frozen Gamma, Phi and q.
-
-Tensor axes are original, candidate or goal, patch, and RGB channel.
-Statistical resampling uses independent originals."""
-
 import hashlib
 
 import torch
@@ -39,7 +34,6 @@ def candidate_actions(radius, fraction=0.6):
 
 
 def public_geometry(actions, g, protocol):
-    """Construct candidate geometry for the declared intervention."""
     if (
         not isinstance(g, P)
         or actions.ndim != 3
@@ -83,9 +77,6 @@ def public_geometry(actions, g, protocol):
 
 
 def build_bank(dataset, indices, g, candidates):
-    """Render candidate endpoints from the same original and starting state.
-
-    Each candidate supplies one observed goal, with equal weight across goals."""
     if dataset.split != "dev" or not indices or len(set(indices)) != len(indices):
         raise ValueError("Require distinct held-out DEV originals")
     if candidates.ndim != 2 or candidates.shape[-1] != 2:
@@ -146,7 +137,6 @@ def rgb_readout(features, coefficients):
 def predict_outcomes(
     model, predictor, relations, readout, source, actions, g, protocol, device
 ):
-    """Predict candidate outcomes from the source and public actions."""
     device = torch.device(device)
     source, actions = source.to(device), actions.to(device)
     mapping, transported, _ = public_geometry(actions, g, protocol)
@@ -175,7 +165,6 @@ def predict_outcomes(
 
 
 def goal_costs(predicted, goals, valid):
-    """Evaluate every goal and candidate on their common visible region."""
     if (
         predicted.ndim != 4
         or goals.ndim != 4
@@ -198,14 +187,10 @@ def goal_costs(predicted, goals, valid):
 
 
 def choose_actions(predicted, goals, valid):
-    """Choose candidate actions from predicted outcome costs."""
     return goal_costs(predicted, goals, valid).argmin(-1)
 
 
 def score_decisions(predicted, truth, valid, *, zero_index, tie_tolerance=1e-12):
-    """Compute physical risk and regret for the selected actions.
-
-    Accuracy accepts any equal-cost optimal action."""
     if (
         tie_tolerance < 0
         or not isinstance(zero_index, int)

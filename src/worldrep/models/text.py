@@ -1,5 +1,3 @@
-"""BERT JEPA checkpoints and bidirectional CLS encoding."""
-
 from __future__ import annotations
 import importlib
 from pathlib import Path
@@ -29,7 +27,6 @@ def _text_architecture(state):
 
 
 def text_state_dict(checkpoint):
-    """Read the complete LeJEPA state, including projector and SIGReg buffers."""
     full = checkpoint.get("state_dict", {})
     state = {k[6:]: v for k, v in full.items() if k.startswith("model.")}
     if not state or not any(k.startswith("projector.") for k in state):
@@ -56,10 +53,6 @@ def text_state_dict(checkpoint):
 
 
 def load_model(root, checkpoint, device):
-    """Load the complete text JEPA and its tokenizer from a checkpoint.
-
-    The model retains its projector and SIGReg state for training; representation
-    measurements use the bidirectional backbone CLS states."""
     payload = load_checkpoint(checkpoint)
     state = text_state_dict(payload)
     arch = _text_architecture(state)
@@ -90,7 +83,6 @@ def load_model(root, checkpoint, device):
 
 
 def encode_tokens(model, ids, device, batch_size):
-    """Read raw CLS states in evaluation mode and restore the model training flag."""
     if len(ids) == 0:
         return torch.empty((0, model.backbone.embed_dim), dtype=torch.float32)
     was_training = model.training

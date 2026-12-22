@@ -1,5 +1,3 @@
-"""Atomic file writing, content identities and file locks."""
-
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path

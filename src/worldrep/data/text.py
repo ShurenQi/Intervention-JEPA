@@ -1,5 +1,3 @@
-"""Caption views and matched color-word interventions."""
-
 import re
 import torch
 
@@ -26,7 +24,6 @@ def training_views(groups, transforms):
 
 
 def verify_word_edit(source, target, color, *, target_color=None, colors=COLORS):
-    """Validate that a caption pair changes exactly the declared color word."""
     colors = tuple(colors)
     if color not in colors:
         raise ValueError("Invalid source color")
@@ -59,10 +56,6 @@ def verify_word_edit(source, target, color, *, target_color=None, colors=COLORS)
 
 
 def prepare_pairs(rows, tokenizer, view, categories, max_len, *, color_vocabulary=COLORS):
-    """Construct source and intervened token rows for the same scene.
-
-    Only pairs whose declared color edit survives truncation as one changed
-    WordPiece are retained. Object categories and image identities stay fixed."""
     records = list(rows)
     image_keys = [record["image_id"] for record in records]
     if len(image_keys) != len(set(image_keys)):
@@ -141,7 +134,6 @@ def prepare_pairs(rows, tokenizer, view, categories, max_len, *, color_vocabular
 
 
 def natural_tokens(rows, tokenizer, excluded):
-    """Group natural caption tokens by scene after applying the exclusion set."""
     rows = [row for row in rows if row["image_id"] not in excluded]
     image_ids = [record["image_id"] for record in rows]
     if (

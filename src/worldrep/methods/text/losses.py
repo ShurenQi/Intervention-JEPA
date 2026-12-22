@@ -1,5 +1,3 @@
-"""Text adapter for the shared first-order objective."""
-
 from functools import partial
 from torch.nn import functional as F
 from worldrep.methods.intervention import first_order_objective
@@ -15,16 +13,11 @@ def outcome_loss(logits, category, color, *, color_count=2):
 
 
 def feature_mse(prediction, target):
-    """Sentence feature risk averaged over samples and components."""
     return (prediction - target).square().mean()
 
 
 def first_order_loss(head, relation, source, target, category, color, *,
                      color_count=2, target_color=None):
-    """Return feature matching and category/color outcome anchoring.
-
-    Rows are raw CLS states and the column-vector relation acts as source @ R.T.
-    R is fixed during backpropagation; both encoded views retain their gradients."""
     if (
         source.ndim != 2
         or min(source.shape) < 1

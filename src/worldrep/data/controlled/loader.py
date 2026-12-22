@@ -1,5 +1,3 @@
-"""Ordered batches for controlled images and relation calibration."""
-
 from functools import partial
 from itertools import islice
 import os
@@ -144,7 +142,6 @@ class SkippingBatches:
 
 
 class LimitedBatches:
-    """A fixed prefix of a batch sampler."""
 
     def __init__(self, batches, count):
         if not isinstance(count, int) or count < 1:
@@ -212,7 +209,6 @@ def calibration_loader(dataset, cfg, device, *, rank=0, world_size=1, cache=Fals
 
 
 class RepeatedCalibration:
-    """Calibration batches for the current dataset epoch."""
 
     def __init__(self, dataset, cfg, device, *, rank=0, world_size=1):
         self.dataset, self.cfg, self.device = dataset, cfg, device

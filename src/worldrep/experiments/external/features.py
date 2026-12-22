@@ -1,5 +1,3 @@
-"""Representation features for consistency and downstream tasks."""
-
 from pathlib import Path
 from importlib.resources import files
 import csv
@@ -52,7 +50,6 @@ def flickr_rows(annotation, images, root, split, photo_ids=None):
 
 
 def image_features(paths, encoder, device, batch_size, dtype):
-    """Encode image paths or labelled dataset rows in the same indexed batches."""
     import torch
     from PIL import Image
 
@@ -81,7 +78,6 @@ def image_features(paths, encoder, device, batch_size, dtype):
 
 
 def classification_text_rows(encoder, prompts, kind, batch_size):
-    """Group class prompts before applying model-specific pooling."""
     from worldrep.models.encoders import encode_rows
     from worldrep.models.encoders import grouped_rows
 
@@ -98,7 +94,6 @@ def classification_text_rows(encoder, prompts, kind, batch_size):
 
 
 def prepare(root, recipe, inputs, output, device="cpu"):
-    """Encode images with DINOv2 mean tokens and texts with the selected pooling rule."""
     import torch
     from worldrep.models.encoders import build_encoder
     from worldrep.models.encoders import grouped_rows
@@ -364,7 +359,6 @@ def prepare(root, recipe, inputs, output, device="cpu"):
 
 
 def encode_text(task, root, recipe, inputs, output, device, pf, provenance):
-    """Encode configured texts or compare them with fixed reference features."""
     from worldrep.models.encoders import build_encoder
     from worldrep.models.encoders import encode_rows
     from worldrep.models.encoders import grouped_rows
@@ -426,7 +420,6 @@ def encode_text(task, root, recipe, inputs, output, device, pf, provenance):
 
 
 def coco_text_inputs(root, recipe, inputs, output, device, pf):
-    """Build text features when the task inputs specify an encoder."""
     if not inputs.get("text"):
         from worldrep.models.encoders import build_encoder
         from worldrep.models.encoders import grouped_rows
@@ -483,7 +476,6 @@ def coco_text_inputs(root, recipe, inputs, output, device, pf):
 
 
 def flickr_text_inputs(root, recipe, inputs, output, device):
-    """Build text features when the task inputs specify an encoder."""
     if not inputs.get("text"):
         from worldrep.models.encoders import build_encoder
         from worldrep.models.encoders import grouped_rows
@@ -514,7 +506,6 @@ def flickr_text_inputs(root, recipe, inputs, output, device):
 
 
 def wit_layers(root, recipe, inputs, output, device):
-    """Extract or load the fixed WIT layer features and their file bindings."""
     from prh import data, features
     from worldrep.data.records import checked_path
     from worldrep.common.runtime import binding

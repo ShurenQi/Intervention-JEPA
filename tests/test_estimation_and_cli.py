@@ -1,5 +1,3 @@
-"""Tests for finite-sample estimation (e_risk, e_op) and top-level CLI commands."""
-
 import io
 import json
 from contextlib import redirect_stdout
@@ -23,7 +21,6 @@ class EstimationAndCLITests(unittest.TestCase):
             q, _ = np.linalg.qr(rng.normal(size=(channels, channels)))
             true_rots.append(q)
 
-        # Synthetic sufficient statistics matching bucket schema
         buckets = np.zeros((repeats, n_budgets, primitives, channels, channels))
         ex = np.zeros((repeats, n_budgets, primitives))
         ey = np.zeros((repeats, n_budgets, primitives))
@@ -59,7 +56,6 @@ class EstimationAndCLITests(unittest.TestCase):
             self.assertIn("operator_error", row)
             self.assertGreaterEqual(row["excess_risk"], 0.0)
             self.assertGreaterEqual(row["operator_error"], 0.0)
-        # Excess risk decreases from smallest budget (8) to largest budget (32)
         small = np.mean([r["excess_risk"] for r in rows if r["originals"] == 8])
         large = np.mean([r["excess_risk"] for r in rows if r["originals"] == 32])
         self.assertLessEqual(large, small)

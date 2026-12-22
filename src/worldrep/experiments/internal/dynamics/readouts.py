@@ -1,5 +1,3 @@
-"""Fixed training probes for action prediction and localization."""
-
 import copy
 import hashlib
 from pathlib import Path
@@ -163,7 +161,6 @@ def prepare_heads(
     box_probe_originals=2048,
     micro_batch=32,
 ):
-    """Return training readouts and the source-feature variance."""
     if (
         train.split != "train"
         or any(
@@ -273,7 +270,6 @@ def _heatmap(values, width, height):
 
 @torch.no_grad()
 def render_probe_review(model, heads, dev, indices, path, device):
-    """Display endpoint boxes and readout heatmaps."""
     if dev.split != "dev" or len(indices) != 3 or len(set(indices)) != 3:
         raise ValueError("Probe review requires three distinct DEV originals")
     required = ("training_q", "balanced_TRAIN_q", "expanded_box_TRAIN_q")

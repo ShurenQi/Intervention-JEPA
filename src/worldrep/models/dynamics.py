@@ -1,5 +1,3 @@
-"""Spatial action prediction from the current carrier and a two-dimensional pan action."""
-
 import math
 
 import torch
@@ -34,11 +32,6 @@ def _action(action):
 
 
 def action_mapping(action, patch_hw=(14, 14)):
-    """Map target coordinates q to source coordinates q + a.
-
-    Actions use the current-view normalized coordinate system; the returned
-    visibility mask defines scoring support.
-    """
     _action(action)
     patch_hw = _patch_hw(patch_hw)
     with torch.no_grad():
@@ -56,7 +49,6 @@ def action_mapping(action, patch_hw=(14, 14)):
 
 
 def pure_warp(source, action, patch_hw=(14, 14)):
-    """Geometric action prediction by resampling the current carrier."""
     patch_hw = _patch_hw(patch_hw)
     _action(action)
     if (
@@ -85,11 +77,6 @@ def _position(channels, patch_hw):
 
 
 class ActionPredictor(nn.Module):
-    """Coordinate warp plus a two-block Transformer residual conditioned on action.
-
-    The output projection starts at zero, so the initial prediction equals
-    the geometric warp.
-    """
 
     def __init__(self, channels=384, patch_hw=(14, 14), heads=6, depth=2, mlp_ratio=2):
         super().__init__()

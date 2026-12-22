@@ -1,5 +1,3 @@
-"""Decision measurements and independent-original statistics."""
-
 import hashlib
 
 import torch

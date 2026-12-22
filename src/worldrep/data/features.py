@@ -1,5 +1,3 @@
-"""Frozen feature tensors, ordered shards and photo-aligned rows."""
-
 from pathlib import Path
 
 

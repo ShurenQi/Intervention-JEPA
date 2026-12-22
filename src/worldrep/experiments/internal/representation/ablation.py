@@ -1,5 +1,3 @@
-"""Shared prepared initialization and matched ablation comparisons."""
-
 import copy
 import hashlib
 import json
@@ -71,7 +69,6 @@ def verify_sequences(reference, candidate):
 
 
 def import_prepared_setup(cfg, world_size, *, recipe):
-    """Initialize an ablation from the shared four-rank state."""
     from worldrep.experiments.internal.representation.distributed import write_json
     from worldrep.experiments.internal.representation.distributed import write_tensor
     from worldrep.common.provenance import source_hashes
@@ -217,7 +214,6 @@ def import_prepared_setup(cfg, world_size, *, recipe):
 
 
 def import_common_setup(cfg, *, world_size):
-    """Initialize the outcome-only ablation from the common state."""
     if cfg["train"]["variants"] != ["anchor"]:
         raise ValueError("Outcome-only initialization requires the anchor arm")
     return import_prepared_setup(
@@ -236,7 +232,6 @@ def import_common_setup(cfg, *, world_size):
 
 
 def matched_controls(provenance, goal, current):
-    """Load completed control measurements at the matched budget."""
     for item in provenance["files"].values():
         if sha256(item["path"]) != item["sha256"]:
             raise ValueError("Common prepared initialization changed")
@@ -263,7 +258,6 @@ def matched_controls(provenance, goal, current):
 
 
 def match_reference(cfg, root, report, goal):
-    """Attach control comparisons at a matched training node."""
     if "common_start" not in report:
         return
     from worldrep.experiments.internal.representation.monitoring import (

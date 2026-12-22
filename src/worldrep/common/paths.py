@@ -1,5 +1,3 @@
-"""Workspace, input and output paths."""
-
 import os
 from pathlib import Path
 

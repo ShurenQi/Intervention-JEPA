@@ -1,5 +1,3 @@
-"""Conditions for deterministic spatial encoders."""
-
 from torch import nn
 
 

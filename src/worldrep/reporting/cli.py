@@ -1,5 +1,3 @@
-"""CLI for building core paper tables (Tables 2, 3, 5-9) and figure summaries (Figs. 6, 13)."""
-
 import argparse
 import json
 from pathlib import Path
@@ -10,7 +8,6 @@ from worldrep.reporting import internal as internal_report
 
 
 def build(results_path, output):
-    """Build available internal and/or external core paper artifacts from results.json."""
     results_path = Path(results_path).resolve()
     spec = json.loads(results_path.read_text(encoding="utf-8"))
     root = results_path.parent
@@ -33,7 +30,10 @@ def build(results_path, output):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="worldrep report", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="worldrep report",
+        description="Build LaTeX, Markdown, and JSON summaries from completed experiment outputs.",
+    )
     parser.add_argument(
         "--results",
         type=Path,
@@ -44,7 +44,7 @@ def main(argv=None):
         "--output",
         type=Path,
         required=True,
-        help="Directory for generated English IEEEtran .tex, Markdown .md, and JSON summaries",
+        help="Directory for generated LaTeX .tex, Markdown .md, and JSON summaries",
     )
     args = parser.parse_args(argv)
     report = build(args.results, args.output)

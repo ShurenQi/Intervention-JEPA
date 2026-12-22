@@ -1,5 +1,3 @@
-"""Pinned public models, tokenizers and benchmark inputs."""
-
 from contextlib import contextmanager
 from functools import cache
 from worldrep.common.runtime import offline_mode
@@ -24,7 +22,6 @@ MODEL_REVISIONS = {
 
 
 def loading_options(value):
-    """Resolve public model identifiers to their fixed revisions."""
     options = dict(local_files_only=offline_mode())
     if str(value) in MODEL_REVISIONS:
         options["revision"] = MODEL_REVISIONS[str(value)]
@@ -32,7 +29,6 @@ def loading_options(value):
 
 
 def bert_snapshot():
-    """Resolve the pinned BERT configuration and tokenizer snapshot."""
     from huggingface_hub import snapshot_download
 
     return snapshot_download(
@@ -71,7 +67,6 @@ def wit1024():
 
 @contextmanager
 def pinned_dependencies(models, data):
-    """Bind pinned model, tokenizer and benchmark inputs for PRH."""
     previous_name, previous_tokenizer = models.TOKENIZER, models.tokenizer
     previous_data_name = data.TOKENIZER
     previous_wit = data.wit1024

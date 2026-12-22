@@ -1,6 +1,6 @@
 # Implementation Notes
 
-To keep the TPAMI manuscript focused on scientific mechanisms, several engineering choices are intentionally deferred to the code release. This document records those details transparently.
+This document summarizes key engineering choices used in the code implementation.
 
 ## 1. Row-Carrier Convention & Detached Connections
 In `src/worldrep/methods/intervention.py`, patch and sentence representations $U$ are stored row-wise (`[B, M, D]` or `[B, D]`). Channel transport $\Gamma_g(U) = R_g U S_g$ therefore computes `U @ R.T` followed by optional spatial resampling `S_g`. During each encoder update step, `R` is explicitly detached (`R.detach()`) while gradients flow through both encoded endpoints `U0` and `Ug`, matching Algorithm 1.

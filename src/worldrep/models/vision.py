@@ -1,5 +1,3 @@
-"""LeJEPA vision encoder with global and spatial readouts."""
-
 import hashlib
 import json
 import torch
@@ -13,7 +11,6 @@ from worldrep.data.controlled.protocol import linear_to_srgb
 
 
 class SDPAAttention(Attention):
-    """Scaled dot-product attention with pretrained query, key and value parameters."""
 
     def forward(self, x, return_attn=False):
         if return_attn:
@@ -30,10 +27,6 @@ class SDPAAttention(Attention):
 
 
 class LeJEPAVisionEncoder(nn.Module):
-    """Expose global LeJEPA projections and intermediate spatial carriers.
-
-    The zero-order objective uses projected final CLS states. Intervention
-    objectives use patch states at the configured carrier layer."""
 
     def __init__(
         self,
@@ -91,7 +84,6 @@ class LeJEPAVisionEncoder(nn.Module):
                 block.attn.__class__ = SDPAAttention
 
     def tokens_srgb(self, image, *, layers=None):
-        """Encode sRGB observations, optionally returning selected patch-state layers."""
         value = (image.float() - self.input_mean) / self.input_std
         tokens = self.backbone.prepare_tokens_with_masks(value)
         if layers is not None and (
@@ -112,18 +104,15 @@ class LeJEPAVisionEncoder(nn.Module):
         return tokens
 
     def zero_embeddings(self, image):
-        """Project final normalized CLS states for the zero-order objective."""
         tokens = self.tokens_srgb(image)
         cls = self.backbone.norm(tokens[:, 0])
         return self.backbone.cva_module_proj(cls).float()
 
     def cls_embeddings(self, image):
-        """Read final normalized CLS states without the LeJEPA projector."""
         tokens = self.tokens_srgb(image)
         return self.backbone.norm(tokens[:, 0]).float()
 
     def forward(self, world):
-        """Read the configured patch carrier from normalized linear-RGB observations."""
         with torch.autocast(device_type=world.device.type, enabled=False):
             linear = world.float() * 0.25 + 0.5
             return self.tokens_srgb(

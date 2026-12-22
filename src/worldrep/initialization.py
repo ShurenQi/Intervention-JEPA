@@ -1,5 +1,3 @@
-"""Acquire the declared public vision checkpoint and the ImageNet-100 protocol."""
-
 import argparse
 import os
 import shutil
@@ -93,7 +91,9 @@ def prepare(asset_root, *, checkpoint=None, config=None, classes=None, offline=F
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Download and verify the public vision initialization checkpoint."
+    )
     parser.add_argument("--workspace", type=Path, default=Path.cwd())
     parser.add_argument("--asset-root", type=Path)
     parser.add_argument(

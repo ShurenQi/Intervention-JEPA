@@ -1,5 +1,3 @@
-"""Bound inputs for text training and cross-modal evaluation."""
-
 from collections import defaultdict
 from pathlib import Path
 import hashlib
@@ -36,7 +34,6 @@ def read_bound(value, root=None):
 
 
 def coco_groups(annotation, root=None):
-    """Read COCO captions in annotation order, grouped by sorted image identity."""
     annotation = read_bound(annotation, root)
     captions = defaultdict(list)
     for row in annotation["annotations"]:
@@ -52,7 +49,6 @@ def coco_groups(annotation, root=None):
 def flickr_captions(
     annotation, root=None, *, split="train", photo_ids=None, exclude_ids=()
 ):
-    """Read five captions per image in Karpathy CSV order."""
     with checked_path(annotation, root).open(encoding="utf-8", newline="") as stream:
         raw = [row for row in csv.DictReader(stream) if row["split"] == split]
     keys = [int(Path(row["filename"]).stem) for row in raw]
@@ -159,7 +155,6 @@ def training_records(root, spec):
 
 
 def load_training_plan(value, root=None):
-    """Load scale-specific scene pools and verify their content identities."""
     data = read_bound(value, root)
     actual = hashlib.sha256(
         json.dumps(

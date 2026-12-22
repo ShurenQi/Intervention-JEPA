@@ -1,5 +1,3 @@
-"""Distributed global-batch losses and orthogonal relation estimates."""
-
 from contextlib import nullcontext
 from worldrep.common.io import write_json as _write_json
 from worldrep.common.io import write_tensor as _write_tensor
@@ -52,7 +50,6 @@ def broadcast(value):
 
 
 def leader_call(function, *args, **kwargs):
-    """Execute on rank zero and broadcast its result or exception."""
     if not active():
         return function(*args, **kwargs)
     result, error = None, None
@@ -76,7 +73,6 @@ def partition(n, worker=None, workers=None):
 
 
 def gather_projector(local):
-    """Gather projector values in global original order."""
     counts = objects(local.shape[1])
     maximum = max(counts)
     padded = local.new_zeros(local.shape[0], maximum, local.shape[2])
@@ -102,7 +98,6 @@ class EncoderDispatch(nn.Module):
 
 
 class DistributedState:
-    """Representation interface for distributed training."""
 
     distributed = True
 
@@ -167,10 +162,6 @@ def unwrap(model):
 def backward_distributed(
     batch, model, head, R, zero_loss, weights, cfg, device, step, *, audit=False
 ):
-    """Accumulate the global zero-order and first-order gradients.
-
-    Uneven ranks are weighted by their original counts. The head synchronizes
-    on the final first-order microbatch and the encoder on the final replay."""
     from worldrep.models.vision import image_views
     from worldrep.methods.vision.losses import first_order_terms
     from worldrep.experiments.internal.representation.objectives import gradient_vector
@@ -307,7 +298,6 @@ def restore_rank_rng(states, device):
 
 
 def reduce_moments(statistics):
-    """Sum sufficient statistics and normalize by the global original count."""
     keys = ("c", "gram", "cross", "xsum", "ysum", "ysq", "mass", "fit_constant")
     for st in statistics:
         values = [getattr(st, key) for key in keys]
@@ -325,7 +315,6 @@ def reduce_moments(statistics):
 
 
 def solve_R(statistics, head, weights, previous, steps, *, feature_seed=True):
-    """Solve primitive relations across ranks and share the resulting bank."""
     from worldrep.methods.vision.relations import solve_joint_relations
 
     local_reports = {}

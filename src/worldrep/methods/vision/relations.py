@@ -1,5 +1,3 @@
-"""Orthogonal relation fitting with feature and outcome objectives."""
-
 import math
 import torch
 from torch import nn
@@ -11,7 +9,6 @@ from worldrep.methods.intervention import orthogonal_fit
 
 
 class OperatorMoments:
-    """Moment statistics for feature matching and endpoint outcome prediction."""
 
     def __init__(self, d, device):
         if isinstance(d, bool) or not isinstance(d, int) or d < 1:
@@ -92,11 +89,6 @@ class OperatorMoments:
 
 
 def cost_and_gradient(R, coefficients, moments, fit_weight, anchor_weight):
-    """Relation objective and ambient gradient on the orthogonal matrix family.
-
-    The feature-fit expression uses R.T @ R = I. Its ambient gradient differs
-    from the full quadratic by a normal component; the tangent gradient agrees.
-    """
     W = coefficients[:-1].T.double()
     bias = coefficients[-1].double()
     B = W @ R
@@ -121,7 +113,6 @@ def cost_and_gradient(R, coefficients, moments, fit_weight, anchor_weight):
 
 @torch.no_grad()
 def refine_orthogonal(R, coefficients, moments, fit_weight, anchor_weight, steps=200):
-    """Minimize the relation objective on O(d) by Cayley updates and backtracking."""
     if any(not math.isfinite(w) or w < 0 for w in (fit_weight, anchor_weight)):
         raise ValueError("Joint R weights must be finite and nonnegative")
     if not isinstance(steps, int) or steps < 0:
@@ -192,7 +183,6 @@ def collect_relation_moments(
     bf16=False,
     device=None,
 ):
-    """Collect per-intervention moments with the encoder frozen."""
     if micro_batch_size < 1:
         raise ValueError("Positive relation microbatch size required")
     mode, statistics = encoder.training, None
@@ -248,10 +238,6 @@ def collect_relation_moments(
 def solve_joint_relations(
     statistics, head, weights, *, steps=32, previous=None, feature_seed=True
 ):
-    """Fit orthogonal relations with the encoder and outcome head fixed.
-
-    Per-instance moments define feature and endpoint objectives. The feature
-    Procrustes estimate or previous relation initializes Cayley refinement."""
     layer = getattr(head, "readout", None)
     if (
         not isinstance(layer, nn.Linear)

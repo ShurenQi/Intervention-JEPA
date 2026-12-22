@@ -1,5 +1,3 @@
-"""Global statistical-batch gradients for representation training."""
-
 import torch
 from worldrep.methods.baselines.lejepa import LeJEPALoss
 from worldrep.methods.vision.invariants import require_deterministic_carrier

@@ -1,5 +1,3 @@
-"""Evaluate rotation, reflection, brightness and contrast relations."""
-
 import torch
 
 import worldrep.experiments.internal.representation.distributed as ddp
@@ -56,7 +54,6 @@ def percent_gain(base, risk):
 
 @torch.no_grad()
 def extract(model, dataset, indices, device, *, primitives=tuple(P), source_word=()):
-    """Encode matched intervention endpoints rendered from each original."""
     mode = model.training
     model.eval()
     layer, size = model.carrier_layer, dataset.cfg["train"]["micro_batch_size"]
@@ -140,7 +137,6 @@ def extract(model, dataset, indices, device, *, primitives=tuple(P), source_word
 
 
 def gather_extracted(local):
-    """Gather feature banks on rank zero in global original order."""
     if not ddp.active():
         return local
     groups = [None] * ddp.size() if ddp.leader() else None
@@ -158,7 +154,6 @@ def gather_extracted(local):
 
 
 def merge_extracted(groups):
-    """Concatenate ordered feature shards."""
     local = groups[0]
     result = {}
     for primitive, pack in local.items():
@@ -287,7 +282,6 @@ def summarize(pack, layer, coefficients, matrix):
 
 
 def closure(X, Y, valid, A, B, q, truth, boxes):
-    """Measure data-weighted discrepancy between composition paths."""
     left, right = X @ A.T, X @ B.T
     variance = carrier_channel_spectrum(Y, valid)["trace"]
     read = lambda x: x @ q[:-1] + q[-1]
@@ -306,7 +300,6 @@ def closure(X, Y, valid, A, B, q, truth, boxes):
 
 @torch.no_grad()
 def evaluate(model, head, R, weights, cfg, device, *, detailed=True):
-    """Evaluate fixed relations and affine readouts on development originals."""
     layer = model.carrier_layer
     train, dev = ControlledImageNet(cfg, "train"), ControlledImageNet(cfg, "dev")
     ti = choose_indices(train, cfg["rigid_study"]["train_originals"], cfg["seed"] + 704)

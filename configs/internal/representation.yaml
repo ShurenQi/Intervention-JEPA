@@ -19,7 +19,6 @@ data:
   dev_fraction: 0.1
   view_extent: [0.45, 0.55]
   shared_blur_probability: 0.2
-  # All four primitives from one start; a new start is sampled each epoch.
   intervention_contexts: 1
 views:
   global: 2

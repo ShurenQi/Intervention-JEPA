@@ -1,5 +1,3 @@
-"""Text JEPA post-training at the 33M and 109M scales."""
-
 from pathlib import Path
 from worldrep.common.runtime import binding
 import math
@@ -18,7 +16,6 @@ import torch
 
 
 def fit_relation(model, rows, device):
-    """Estimate the orthogonal color-intervention relation from fixed calibration pairs."""
     source = text.encode_tokens(model, rows["source"], device, 128)
     target = text.encode_tokens(model, rows["target"], device, 128)
     relation = orthogonal_relation(source, target)
@@ -29,7 +26,6 @@ def fit_relation(model, rows, device):
 
 
 def warm_head(head, model, pairs, device, seed, warm_steps=200, warm_lr=0.01, *, color_count=2):
-    """Fit a category/color readout on source states from the supplied scene pool."""
     x = text.encode_tokens(model, pairs["source"], device, 128).to(device)
     category, color = (pairs[k].to(device) for k in ("category", "color"))
     optimizer = torch.optim.AdamW(head.parameters(), lr=warm_lr)
@@ -49,12 +45,10 @@ def warm_head(head, model, pairs, device, seed, warm_steps=200, warm_lr=0.01, *,
 
 
 def draw(context, recipe):
-    """Sample the prescribed scene strata and three natural-caption replay groups."""
     update = context["pairs"]["update"]
     base = update if recipe["protocol"] == "redblue33" else context["pairs"]["base"]
     rng = context["rng"]
     strata = tuple(torch.where(base["color"] == c)[0].tolist() for c in (0, 1))
-    # Advance the shared RNG with base pairs before drawing natural replay.
     base_pair_indices = [
         i for group in strata for i in rng.choices(group, k=recipe["pair_count"] // 2)
     ]
@@ -149,7 +143,6 @@ def warm(context, recipe):
 
 
 def prepare(root, recipe, inputs, device):
-    """Load the common text base, construct scene pools, head and optimizer."""
     parent = data.checked_path(inputs["parent"], root)
     model, text_tokenizer, provenance, view_type = text.load_model(root, parent, device)
     training_config = runtime.configuration(
@@ -252,11 +245,6 @@ def restore_rng(context, state):
 def train(
     root, recipe, inputs, output, *, device="cuda", stop_after=None, progress=None
 ):
-    """Train with natural caption views and the selected intervention objective.
-
-    The relation is fixed within an encoder update and periodically re-estimated
-    on the calibration pool. Checkpoints retain all sampling streams for continuation.
-    """
     recipe = dict(recipe)
     if recipe["protocol"] not in ("redblue33", "redblue109") or recipe["arm"] not in (
         "zero",

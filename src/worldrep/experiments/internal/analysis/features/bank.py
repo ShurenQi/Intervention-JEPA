@@ -1,5 +1,3 @@
-"""Collect and measure paired features from frozen representations."""
-
 from worldrep.common.paths import data_root
 from worldrep.common.io import identity
 from worldrep.common.io import write_json
@@ -55,7 +53,6 @@ def configuration(config=None):
 
 
 def selected_records(records, split, count, seed):
-    """Select original images by deterministic ID hashes."""
     rows = [r for r in records if r["split"] == split]
     if count > len(rows) or len({r["id"] for r in rows}) != len(rows):
         raise ValueError("Insufficient or repeated indexed originals")
@@ -66,7 +63,6 @@ def selected_records(records, split, count, seed):
 
 
 def read_indexed_rgb(indexed, record):
-    """Read the indexed full-resolution RGB image."""
     from PIL import Image
     from worldrep.data.controlled.images import pixel_sha
 
@@ -90,7 +86,6 @@ def read_indexed_rgb(indexed, record):
 
 
 def controlled_start(indexed, record, cfg):
-    """Construct the epoch-zero state for an indexed original."""
     import torch
     import torch.nn.functional as F
     from worldrep.data.controlled.dataset import build_protocol
@@ -131,7 +126,6 @@ def controlled_start(indexed, record, cfg):
 
 
 def fit_pca(values, count=16, split="train"):
-    """Fit covariance PCA on training features without whitening."""
     if split != "train":
         raise ValueError("PCA fitting on DEV/TEST is forbidden")
     x = np.asarray(values, dtype=np.float64).reshape(-1, values.shape[-1])
@@ -183,7 +177,6 @@ def covariance_spectrum(values):
 
 
 def paired_statistics(coordinate, predicted, target, valid, train_scale):
-    """Compute one paired measurement per independent original."""
     valid = np.asarray(valid, dtype=bool)
     if (
         coordinate.shape != predicted.shape
@@ -227,7 +220,6 @@ def paired_statistics(coordinate, predicted, target, valid, train_scale):
 
 
 def readout_basis(weight):
-    """Extract the saved affine RGB and occupancy directions."""
     w = np.asarray(weight, np.float64)
     _, s, vh = np.linalg.svd(w, full_matrices=False)
     rank = int((s > max(w.shape) * np.finfo(float).eps * max(float(s[0]), 1e-30)).sum())
@@ -354,7 +346,6 @@ def _animation(model, indexed, record, scientific, relations, device):
 
 
 def collect(root, world, output, device, base, progress=None, config=None):
-    """Collect frozen features for the selected representation."""
     import torch
     from PIL import features as pillow_features
     import PIL

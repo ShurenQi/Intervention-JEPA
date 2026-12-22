@@ -1,5 +1,3 @@
-"""End-to-end consistency, config, model, protocol, and CLI subprocess tests."""
-
 import json
 import os
 from pathlib import Path
@@ -98,7 +96,6 @@ class EndToEndConsistencyTests(unittest.TestCase):
 
     def test_vision_lejepa_action_predictor_and_cayley_refinement(self):
         torch.manual_seed(123)
-        # 1. Zeroth-order LeJEPA loss (L^(0))
         lejepa_loss = LeJEPALoss(slices=32, lamb=0.05, t_max=3.0, points=17)
         z = torch.randn(4, 8, 12, requires_grad=True)
         total, terms = lejepa_loss(z, n_global=2, step=1)
@@ -107,7 +104,6 @@ class EndToEndConsistencyTests(unittest.TestCase):
         self.assertGreaterEqual(terms["fit0"].item(), 0.0)
         self.assertGreaterEqual(terms["nd0"].item(), 0.0)
 
-        # 2. Frozen-base ActionPredictor initialized identically to pure_warp
         predictor = ActionPredictor(channels=16, patch_hw=(4, 4), heads=4, depth=2)
         src = torch.randn(2, 16, 16)
         act = torch.tensor([[0.05, -0.04], [-0.03, 0.06]])
@@ -116,7 +112,6 @@ class EndToEndConsistencyTests(unittest.TestCase):
         self.assertEqual(pred0.shape, src.shape)
         torch.testing.assert_close(pred0, warp0, atol=1e-5, rtol=1e-5)
 
-        # 3. Outcome-aware O(d) Cayley refinement preserves exact orthogonality
         head = OutcomeHead(channels=8)
         moments = OperatorMoments(8, torch.device("cpu"))
         x = torch.randn(6, 4, 8)
@@ -171,7 +166,6 @@ class EndToEndConsistencyTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"Command {args} failed: {proc.stderr}")
 
-        # Verify project URL, documentation links, and paper manifest alignment
         for rel in ("README.md", "pyproject.toml", "CITATION.cff", "configs/paper/experiments.json"):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIn(REPO_URL, text, f"Missing repository URL in {rel}")

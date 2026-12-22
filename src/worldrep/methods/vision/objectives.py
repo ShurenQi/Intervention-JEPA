@@ -1,5 +1,3 @@
-"""Endpoint matching, outcome anchoring and relation transport."""
-
 from dataclasses import dataclass
 import math
 import torch
@@ -19,7 +17,6 @@ class LossWeights:
 
 
 def validate_region(valid: Tensor, shape):
-    """Require finite nonnegative visibility weights and a nonempty region per original."""
     if valid.shape != shape or valid.is_complex():
         raise ValueError("Visibility weights must match the original/patch grid")
     if valid.dtype != torch.bool and torch.any(~torch.isfinite(valid) | (valid < 0)):
@@ -41,18 +38,12 @@ def _patch_errors(prediction: Tensor, target: Tensor, valid: Tensor):
 
 
 def patch_sse(prediction: Tensor, target: Tensor, valid: Tensor):
-    """Squared relation error, normalized by visible patches within each instance."""
     return (_patch_errors(prediction, target, valid).sum((1, 2)) / valid.sum(1)).mean()
 
 
 def outcome_sse(
     prediction: Tensor, target: Tensor, valid: Tensor, boxes_available: Tensor | None
 ):
-    """Squared outcome error, summed over patches and averaged over instances.
-
-    Linear RGB is observed for every instance. Occupancy contributes only
-    where object-box annotations are available.
-    """
     error = _patch_errors(prediction, target, valid)
     if prediction.shape[-1] != 4:
         raise ValueError("Outcome prediction requires RGB and occupancy channels")
@@ -73,7 +64,6 @@ def outcome_sse(
 
 
 def relation_pairs(U0, Ug, batch, patch_hw, quadrature="source"):
-    """Match physical locations for relation fitting and calibration."""
     if quadrature == "source":
         return U0, warp(Ug, batch.pullback, patch_hw), batch.pullback.valid
     if quadrature == "endpoint":

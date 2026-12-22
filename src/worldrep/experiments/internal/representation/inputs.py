@@ -1,5 +1,3 @@
-"""Load frozen representations and construct controlled prediction queries."""
-
 from worldrep.common.io import sha256 as file_sha256
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -40,7 +38,6 @@ class FrozenBase:
 
 
 def validate_checkpoint_reference(identity, checkpoint):
-    """Validate the checkpoint specified for this measurement."""
     checkpoint = local_path(checkpoint)
     if Path(identity["checkpoint"]).resolve() != checkpoint or identity[
         "checkpoint_sha256"
@@ -106,7 +103,6 @@ def validate_base_state(saved, name):
 
 @contextmanager
 def shared_base_lock(path):
-    """Open a frozen representation for concurrent readers."""
     path = Path(path)
     if not path.parent.is_dir():
         raise FileNotFoundError(path.parent)
@@ -135,7 +131,6 @@ def shared_base_lock(path):
 
 
 def load_base(cfg, name, device):
-    """Load a completed representation and its recorded identities."""
     from worldrep.models.vision import LeJEPAVisionEncoder
 
     path = local_path(cfg["base_paths"][name])

@@ -1,5 +1,3 @@
-# Copyright (c) Meta Platforms, Inc. and affiliates.
-"""Distributed representation training with a global statistical batch."""
 import argparse
 from contextlib import ExitStack
 from datetime import timedelta

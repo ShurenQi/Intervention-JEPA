@@ -1,5 +1,3 @@
-"""Top-level command-line interface for Intervention JEPA (worldrep)."""
-
 import argparse
 import importlib
 import sys
@@ -34,7 +32,7 @@ def main(argv=None):
             "init: download/verify public vision checkpoint | "
             "internal: visual-world experiments (Tables 2,3,5,6; Fig. 6) | "
             "external: cross-modal experiments (Tables 7-9; Fig. 13) | "
-            "report: build English IEEEtran tables and figure summaries | "
+            "report: build LaTeX, Markdown, and JSON summaries | "
             "verify: check package layering and import integrity"
         ),
     )
@@ -57,5 +55,4 @@ def main(argv=None):
 
 
 def console():
-    """Run the installed worldrep CLI entry point."""
     main()

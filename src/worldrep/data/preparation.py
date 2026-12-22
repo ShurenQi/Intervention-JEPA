@@ -1,5 +1,3 @@
-"""COCO scene partitions and matched color-word interventions."""
-
 from collections import Counter, defaultdict
 from pathlib import Path
 import re
@@ -71,7 +69,6 @@ def _color_word_like(word, replacement):
 
 
 def grounded_edit(caption):
-    """Return category, source color and edited caption for an unambiguous color edit."""
     color_matches = list(COLOR_WORD.finditer(caption))
     match = GROUNDED.search(caption)
     if (
@@ -99,7 +96,6 @@ def normalize(text):
 
 
 def relation_support(calibration, update):
-    """Keep calibration pairs first, then one representative per unordered text pair."""
     seen = set()
     result = []
     for row in [*calibration, *update]:
@@ -111,7 +107,6 @@ def relation_support(calibration, update):
 
 
 def reconstruct(roster, annotation):
-    """Resolve scene and caption IDs, then construct the declared color-word edit."""
     captions = {int(row["id"]): row for row in annotation["annotations"]}
     result = []
     for item in roster:
@@ -130,7 +125,6 @@ def reconstruct(roster, annotation):
 
 
 def audit_tokens(partitions, tokenizer):
-    """Verify one-token color edits and disjoint token pairs across scene partitions."""
     colors = [
         tokenizer(color_index, add_special_tokens=False)["input_ids"]
         for color_index in COLORS
@@ -174,7 +168,6 @@ def audit_tokens(partitions, tokenizer):
 
 
 def prepare(root, recipe, inputs, output):
-    """Construct training inputs for both model scales from COCO annotations."""
     import torch
 
     annotation_path = checked_path(inputs["captions_train2014"], root)

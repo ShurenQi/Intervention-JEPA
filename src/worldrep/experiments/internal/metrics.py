@@ -1,11 +1,8 @@
-"""Feature measurements, outcome probes and confidence intervals."""
-
 import torch
 from worldrep.models.readouts import OutcomeHead
 
 
 def paired_interval(values, repetitions, confidence, seed):
-    """Bootstrap paired measurements over independent originals."""
     values = values.detach().double().cpu().flatten()
     if len(values) < 2 or repetitions < 100 or not 0.5 < confidence < 1:
         raise ValueError("Need distinct query originals and a valid bootstrap protocol")
@@ -57,7 +54,6 @@ def target_variance(Y, valid):
 
 
 def orthogonal_norm_lower_bound(source, target, valid):
-    """Compute the reverse-triangle bound for orthogonal feature transport."""
     if (
         source.shape != target.shape
         or source.shape[:2] != valid.shape
@@ -71,7 +67,6 @@ def orthogonal_norm_lower_bound(source, target, valid):
 
 
 def carrier_channel_spectrum(U, valid):
-    """Measure channel covariance after centering each spatial position."""
     if U.shape[:2] != valid.shape or torch.any(valid.sum(1) == 0):
         raise ValueError("Spectrum requires nonempty common regions")
     value = U.detach().double()
@@ -135,7 +130,6 @@ def head_from_coefficients(coefficients, device):
 
 
 def weighted_feature_gram(X, valid, chunk_size=32):
-    """Compute feature covariance with equal weight per original."""
     if torch.any(valid.sum(1) == 0):
         raise ValueError("Empty visible original in feature Gram")
     d = X.shape[-1]

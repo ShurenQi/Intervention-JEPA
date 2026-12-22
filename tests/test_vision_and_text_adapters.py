@@ -1,5 +1,3 @@
-"""The shared intervention computation preserves each modality's empirical risk."""
-
 import copy
 from types import SimpleNamespace
 import unittest

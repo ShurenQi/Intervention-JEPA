@@ -1,8 +1,8 @@
 # Paper-to-Code Reference Map
 
-Complete bidirectional index connecting the finalized TPAMI manuscript
+Index connecting the preprint
 (*"Representing and Intervening: A Theory of Dynamic Invariance in World Models"*)
-to exact modules and functions in this repository.
+to modules and functions in this repository.
 
 ## 1. Theory & Method (Section 2)
 

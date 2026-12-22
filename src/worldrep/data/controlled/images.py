@@ -1,5 +1,3 @@
-"""Indexed sRGB images and exact image-space intervention transforms."""
-
 from worldrep.common.paths import asset_root
 import hashlib
 import json
@@ -97,7 +95,6 @@ class IndexedImages:
 
 
 def transform_srgb(source, word, protocol):
-    """Apply D4 geometry and linear-RGB brightness or contrast to an sRGB image."""
     if source.ndim != 4 or source.shape[1] != 3 or source.shape[-2] != source.shape[-1]:
         raise ValueError("Require square native images [B,3,H,W]")
     if not torch.isfinite(source).all() or source.min() < 0 or source.max() > 1:
@@ -125,5 +122,4 @@ def transform_srgb(source, word, protocol):
 
 
 def to_world(srgb):
-    """Convert sRGB observations to the normalized linear-RGB state coordinates."""
     return (srgb_to_linear(srgb) - 0.5) / 0.25

@@ -1,5 +1,3 @@
-"""Training configuration, precision and random-state persistence."""
-
 from contextlib import nullcontext
 import math
 import random

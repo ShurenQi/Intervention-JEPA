@@ -1,5 +1,3 @@
-"""ImageNet indexing and controlled image observations."""
-
 from dataclasses import fields
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -73,7 +71,6 @@ def _box_annotation(path, synset, class_names=(), *, image_size=None):
 
 
 def content_signature(path):
-    """Identify the decoded RGB image and its dimensions."""
     with Image.open(path) as original:
         rgb = original.convert("RGB")
         rgb.load()
@@ -83,7 +80,6 @@ def content_signature(path):
 
 
 def _unique_originals(records):
-    """Deduplicate image content, retaining official validation records first."""
     groups = {}
     for record in records:
         groups.setdefault(record["content_sha256"], []).append(record)
@@ -326,7 +322,6 @@ class ControlledImageNet(Dataset):
         self.epoch = epoch
 
     def world(self, index, *, context=None):
-        """Load source pixels and sample a starting state for the current image and epoch."""
         record = self.records[index]
         seed_text = str(self.cfg["seed"]) + ":" + record["id"] + ":" + str(self.epoch)
         if context is not None:
@@ -390,7 +385,6 @@ class ControlledImageNet(Dataset):
         )
 
     def make_many(self, index, contexts):
-        """Generate every primitive at each independently seeded starting state."""
         if self.split != "train" or not isinstance(contexts, int) or contexts < 1:
             raise ValueError(
                 "Expanded relation worlds require TRAIN and positive contexts"

@@ -1,5 +1,3 @@
-"""Load completed action predictors and their frozen representation inputs."""
-
 from worldrep.common.io import sha256 as file_sha256
 from contextlib import contextmanager
 import copy
@@ -36,7 +34,6 @@ def read_json(path):
 
 
 def regular_path(path, root, directory=False):
-    """Resolve a regular experiment input file."""
     root, path = Path(root).resolve(), Path(path).resolve()
     if not path.is_relative_to(root):
         raise ValueError("Input escaped its declared workspace")
@@ -46,7 +43,6 @@ def regular_path(path, root, directory=False):
 
 
 def representation_inputs_match(current, original):
-    """Compare the immutable representation inputs."""
     current, original = copy.deepcopy(current), copy.deepcopy(original)
     for value in (current, original):
         representation = value.get("representation")
@@ -58,7 +54,6 @@ def representation_inputs_match(current, original):
 
 @contextmanager
 def shared_run_lock(path):
-    """Open a completed action run for frozen evaluation."""
     path = Path(path)
     if not path.parent.is_dir():
         raise FileNotFoundError(path.parent)
@@ -96,7 +91,6 @@ def shared_run_lock(path):
 
 
 def load_completed(base, root, device, cfg):
-    """Load an action predictor and its training representation."""
     from worldrep.common.paths import local_path
     from worldrep.experiments.internal.dynamics.training import load_inputs
     from worldrep.experiments.internal.dynamics.training import data_config

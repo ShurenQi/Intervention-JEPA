@@ -1,5 +1,3 @@
-"""Tests for core Intervention JEPA mathematical primitives and quickstart demo."""
-
 import importlib.util
 from pathlib import Path
 import unittest
@@ -28,7 +26,6 @@ class InterventionCoreTests(unittest.TestCase):
         self.assertTrue(torch.allclose(r_hat, q, atol=1e-5))
 
     def test_polar_nearest_identity_completes_rank_deficient_nullspace(self):
-        # Cross moment only observes the first 2 coordinates of a 6D space
         angle = np.pi / 2
         block = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
         cross = np.zeros((6, 6), dtype=np.float64)
@@ -61,7 +58,7 @@ class InterventionCoreTests(unittest.TestCase):
         (fit1 + nd1).backward()
         self.assertIsNotNone(u0.grad)
         self.assertIsNotNone(ug.grad)
-        self.assertIsNone(r.grad)  # R_g must remain detached during encoder update
+        self.assertIsNone(r.grad)
 
     def test_orthogonal_relation_and_transport_consistency(self):
         gen = torch.Generator().manual_seed(19)

@@ -1,5 +1,3 @@
-"""Substantive reproducibility, cross-module schema, and real pipeline tests."""
-
 import json
 import os
 from pathlib import Path
@@ -27,7 +25,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _run_mini_algorithm1(seed):
-    """Execute 3 alternating steps of Algorithm 1 on a miniature ViT encoder."""
     torch.manual_seed(seed)
     model = LeJEPAVisionEncoder(
         channels=24,
@@ -61,7 +58,6 @@ def _run_mini_algorithm1(seed):
         outcomeg = torch.randn(4, 4, 4, generator=gen)
         g_ids = torch.tensor([0, 1, 0, 1], dtype=torch.long)
 
-        # Step A of Algorithm 1: Closed-form R_g + Cayley refinement (detached)
         with torch.no_grad():
             u0_cal, ug_cal = model(o0), model(og)
             moments = []
@@ -79,7 +75,6 @@ def _run_mini_algorithm1(seed):
                 moments.append(m)
             relations, _ = solve_joint_relations(moments, head, weights, steps=2)
 
-        # Step B of Algorithm 1: Joint L^(0) + L_fit^(1) + L_nd^(1) gradient step
         opt.zero_grad(set_to_none=True)
         z = torch.stack([model.zero_embeddings(v) for v in views], dim=0)
         l0, _ = lejepa(z, n_global=2, step=step)
@@ -112,7 +107,6 @@ class ReproducibilityTests(unittest.TestCase):
         for key in h1:
             torch.testing.assert_close(h1[key], h2[key], atol=0.0, rtol=0.0)
 
-        # Verify orthogonality of learned R_g and exact checkpoint save/reload
         for g in range(r1.shape[0]):
             err = (r1[g].T @ r1[g] - torch.eye(24)).abs().max().item()
             self.assertLess(err, 1e-4)
@@ -132,7 +126,6 @@ class ReproducibilityTests(unittest.TestCase):
             self.assertTrue(torch.isfinite(out).all())
 
     def test_flickr_evaluation_groups_to_score_to_table9_schema_contract(self):
-        """Real evaluation_groups -> score() -> reporting Table 9 & Fig. 13 end-to-end."""
         photo_ids = [101, 102, 103, 104, 105, 106]
         captions = [
             ["A red bus drives past."],
@@ -145,11 +138,9 @@ class ReproducibilityTests(unittest.TestCase):
         categories = {"bus": ("bus",), "car": ("car",), "train": ("train",)}
         groups = evaluation_groups(photo_ids, captions, shared={106}, categories=categories)
 
-        # Schema contract: every Table 9 / Fig. 13 key in reporting MUST exist in evaluation_groups
         for key, _ in OOD_GROUPS:
             self.assertIn(key, groups)
 
-        # Run real score() from external/evaluation.py with an exact identity mapping
         class IdentityMap:
             @staticmethod
             def similarity(x, y):
@@ -163,7 +154,6 @@ class ReproducibilityTests(unittest.TestCase):
             self.assertAlmostEqual(scored[key]["foscttm"], 0.0, places=6)
             self.assertAlmostEqual(scored[key]["r1"], 1.0, places=6)
 
-        # Feed real scored output through worldrep report subprocess
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
             flickr_summary = tdir / "flickr_summary.json"

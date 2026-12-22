@@ -1,5 +1,3 @@
-"""Text JEPA and next-token pretraining at recorded sample budgets."""
-
 import os
 import sys
 import subprocess
@@ -17,7 +15,6 @@ TOKEN_ROWS = 128
 
 
 def install_initialization(training_module):
-    """Initialize model parameters from the declared training seed."""
     build_networks = training_module.build_networks
 
     @wraps(build_networks)
@@ -29,7 +26,6 @@ def install_initialization(training_module):
 
 
 def encode_recomputed(encode, tokens, rows=TOKEN_ROWS):
-    """Recompute token chunks during backward while preserving their random states."""
 
     def encode_compact(chunk):
         return encode(chunk).contiguous()
@@ -54,7 +50,6 @@ def require_memory(rank):
 
 
 def install_recompute(training_module, rank):
-    """Use activation recomputation for the fixed eight-rank 109M recipe."""
     build_networks = training_module.build_networks
 
     @wraps(build_networks)
@@ -160,7 +155,6 @@ def capture_callback(folder, steps, batch_size, stop_after=None):
 
 
 def validate_recap(folder, count, manifest_path=None):
-    """Verify selected Recap shards against the data manifest."""
     from worldrep.common.io import read_json
     from worldrep.common.io import sha256
     from worldrep.common.runtime import binding

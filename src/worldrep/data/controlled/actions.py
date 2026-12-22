@@ -1,9 +1,3 @@
-"""Matched action pairs and action-intervention squares.
-
-Observations share one source image; actions are sampled from fixed
-geometric supports.
-"""
-
 import hashlib
 from pathlib import Path
 
@@ -33,7 +27,6 @@ def _validate_action(action, radius=None):
 
 
 def mapping_for_action(action, patch_hw):
-    """Construct the target-to-source grid for the supplied action."""
     _validate_action(action)
     canonical = State.initial(
         torch.zeros_like(action),
@@ -81,11 +74,6 @@ def _map_fields(prefix, mapping):
 
 
 def build_action_sample(dataset, index, epoch=0, *, action=None):
-    """Render a source image and its pan-action endpoint.
-
-    The opposite action defines the wrong-condition control. Scoring uses
-    the common visible support of the true, opposite and zero actions.
-    """
     image, state, boxes, identity = render_world(dataset, index, epoch)
     p = dataset.protocol
     a = _action(dataset, state, identity, epoch, action)
@@ -126,11 +114,6 @@ def require_same_state(left, right):
 
 
 def path_support(first, second, patch_hw, *, primitive=None):
-    """Intersect visibility along both action-intervention paths.
-
-    D4 transformations permute patch visibility; photometric transformations
-    leave visibility unchanged.
-    """
     h, w = patch_hw
     if (
         first.valid.dtype != torch.bool
@@ -157,12 +140,6 @@ def path_support(first, second, patch_hw, *, primitive=None):
 
 
 def square_sample(dataset, index, g, epoch=0, *, action=None):
-    """Render both action-intervention paths and their shared true endpoint.
-
-    Prefixes distinguish intervention, action, after_intervention_action and
-    after_action_intervention branches. square_valid includes every
-    interpolation stencil along both paths.
-    """
     image, state, boxes, identity = render_world(dataset, index, epoch)
     p = dataset.protocol
     p.validate_primitive(g)
@@ -222,7 +199,6 @@ def square_sample(dataset, index, g, epoch=0, *, action=None):
 
 
 def collate(samples):
-    """Collate tensor fields while preserving image-ID order."""
     if not samples or any(set(sample) != set(samples[0]) for sample in samples):
         raise ValueError("Require nonempty samples with the identical field schema")
     ids = tuple(sample["id"] for sample in samples)
@@ -246,7 +222,6 @@ def collate(samples):
 
 
 def data_digest(sample):
-    """Hash pixels, labels, actions and geometry for each independent image."""
     identities = sample.get("ids", (sample["id"],) if "id" in sample else ())
     if not identities or len(set(identities)) != len(identities):
         raise ValueError("Data audit requires unique original IDs")
@@ -290,7 +265,6 @@ def display_rgb(pixels, protocol):
 
 
 def contact_sheet(dataset, indices, path, epoch=0):
-    """Render source, pan, opposite-action and intervention-square examples."""
     if len(indices) != 3 or len(set(indices)) != 3:
         raise ValueError("Contact sheet requires three distinct real originals")
     p = dataset.protocol

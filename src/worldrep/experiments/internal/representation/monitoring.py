@@ -1,5 +1,3 @@
-"""Epoch statistics and matched representation measurements."""
-
 import math
 import numpy as np
 
@@ -13,7 +11,6 @@ def finite(value):
 
 
 def delta(before, after):
-    """Compute risk reduction, preserving missing measurements as None."""
     return before - after if finite(before) and finite(after) else None
 
 
@@ -31,7 +28,6 @@ def interval_evidence(interval):
 
 
 def paired_correct_interval(reference, candidate, *, seed=8041, repetitions=2000):
-    """Bootstrap the paired accuracy difference in percentage points."""
     a, b = (reference.get("correct"), candidate.get("correct"))
     if (
         not isinstance(a, list)
@@ -122,7 +118,6 @@ def _score(value):
 
 
 def _risk_comparison(reference, candidate):
-    """Compare independently fitted readouts at a training node."""
     return {
         "R_feature_SSE_reduction": delta(
             reference.get("R_feature_SSE"), candidate.get("R_feature_SSE")
@@ -215,7 +210,6 @@ def _relations(node, initial, control, *, control_name="zero"):
 
 
 def summarize_matched_node(report, cfg, goal):
-    """Summarize a node after matching its evaluation queries."""
     variants = report.get("variants", {})
     arms = tuple(cfg.get("train", {}).get("variants", ("joint", "zero")))
     nodes = {
@@ -314,7 +308,6 @@ def summarize_matched_node(report, cfg, goal):
 
 
 def _series_statistics(rows, key, previous=None):
-    """Summarize finite measurements in chronological order."""
     previous = previous or {}
     samples = [row.get(key) for row in rows]
     values = np.asarray([value for value in samples if finite(value)], dtype=np.float64)
@@ -353,9 +346,6 @@ def _series_statistics(rows, key, previous=None):
 
 
 def summarize_training_epoch(rows, cfg, goal, previous=None):
-    """Summarize the recorded epoch ending at the selected update.
-
-    Loss trends are final minus initial values."""
     per_epoch = cfg.get("budget", {}).get("backbone_updates_per_epoch")
     phases = ("J",)
     if (

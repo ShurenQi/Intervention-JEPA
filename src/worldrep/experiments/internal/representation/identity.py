@@ -1,5 +1,3 @@
-"""Process identities and deterministic model fingerprints."""
-
 import hashlib
 import json
 
@@ -38,7 +36,6 @@ def _world_digest(batch):
 
 
 def batch_digest(batch):
-    """Hash each original independently of batch partitioning."""
     from worldrep.experiments.internal.representation.distributed import objects
 
     records = []

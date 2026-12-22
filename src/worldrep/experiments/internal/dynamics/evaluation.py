@@ -1,5 +1,3 @@
-"""Action prediction and intervention-square evaluation."""
-
 import hashlib
 import time
 
@@ -41,7 +39,6 @@ def _task_risk(prediction, truth, valid, annotated):
 
 
 def _score(predictions, target, truth, valid, boxes, heads, ids, comparisons):
-    """Score matched paths against one endpoint on a common visible region."""
     predictions = {
         name: value.detach().float().cpu() for name, value in predictions.items()
     }
@@ -323,7 +320,6 @@ def _square_evaluation(
 def evaluate_actions(
     model, predictor, R, heads, dataset, indices, device, micro_batch=32
 ):
-    """Evaluate frozen action predictors on matched development queries."""
     if dataset.split != "dev" or len(indices) < 2 or len(set(indices)) != len(indices):
         raise ValueError("Action evaluation needs distinct held-out DEV originals")
     if not isinstance(micro_batch, int) or micro_batch < 1:

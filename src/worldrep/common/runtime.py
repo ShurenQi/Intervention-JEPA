@@ -1,5 +1,3 @@
-"""Numerical settings and file bindings."""
-
 import os
 from pathlib import Path
 from worldrep.common.io import sha256

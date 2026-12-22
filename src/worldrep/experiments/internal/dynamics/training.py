@@ -1,5 +1,3 @@
-"""Train action predictors on frozen representations."""
-
 from worldrep.common.io import write_tensor as _write_tensor
 
 from worldrep.common.io import write_json
@@ -76,7 +74,6 @@ class ActionDataset(Dataset):
 def training_loader(
     worlds, indices, cfg, device, epoch, start_batch=0, *, max_batches=None
 ):
-    """Partition one global permutation equally across training ranks."""
     data = ActionDataset(worlds, indices, epoch)
     count = cfg["train"]["batch_size"]
     ranks, rank = ddp.size(), ddp.rank()
@@ -132,9 +129,6 @@ def _optimizer_contract(encoder, predictor, optimizer):
 
 
 def one_step(encoder, predictor, batch, optimizer, normalizer, cfg, device):
-    """Update Phi using masked feature error normalized by training variance.
-
-    Each original and each valid patch receive equal weight."""
     _optimizer_contract(encoder, predictor, optimizer)
     normalizer = float(normalizer)
     if not math.isfinite(normalizer) or normalizer <= 0:
@@ -324,7 +318,6 @@ def resolve_config(raw):
 
 
 def learning_rate(cfg, update):
-    """Evaluate the learning rate at the one-based optimizer step."""
     total = cfg["budget"]["total_updates"]
     warm = max(1, math.ceil(total * cfg["train"]["warmup_fraction"]))
     if not 1 <= update <= total:
@@ -432,7 +425,6 @@ def frozen_digest(model, R, heads):
 
 
 def validate_data(worlds, root):
-    """Validate indexed originals and action samples."""
     selected = choose_indices(worlds, 3, worlds.cfg["seed"] + 1709)
     drawing = contact_sheet(worlds, selected, root / "data.png")
     rows = []
@@ -491,7 +483,6 @@ def qualification(node):
 
 
 def paired_bases(root, report):
-    """Compare bases at matched training budgets and held-out queries."""
     bases = list(report["models"])
     if len(bases) != 2:
         return {}

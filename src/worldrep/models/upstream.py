@@ -1,5 +1,3 @@
-"""Pinned PRH dependencies and dataset locations."""
-
 from __future__ import annotations
 from contextlib import contextmanager
 from pathlib import Path
@@ -16,7 +14,6 @@ SOLVER_SEEDS = (734796314, 576165995, 2197670066, 839703249, 2584932063)
 
 
 def source_root(root, source=None):
-    """Resolve the installed PRH checkout or an explicitly supplied source directory."""
     selected = source or os.environ.get("WORLDREP_PRH_SOURCE")
     if selected:
         path = Path(selected)
@@ -56,7 +53,6 @@ def environment(root):
 
 @contextmanager
 def dataset_environment(root):
-    """Provide dataset locations and cache settings for PRH."""
     values = environment(root)
     Path(values["TMPDIR"]).mkdir(parents=True, exist_ok=True)
     if offline_mode():
@@ -100,7 +96,6 @@ def verify_prh_source(upstream):
 
 @contextmanager
 def mapped_recap_columns(data):
-    """Provide Recap caption columns through shared memory-mapped storage."""
     previous_initializer = data.RecapText.__init__
 
     def initialize(
@@ -133,7 +128,6 @@ def mapped_recap_columns(data):
 
 
 def rosetta_prompts():
-    """Read class prompts from the installed, pinned Rosetta implementation."""
     from modalities.image_captions.datasets import class_texts
 
     return {
@@ -144,7 +138,6 @@ def rosetta_prompts():
 
 @contextmanager
 def pinned_class_prompts(pairfree):
-    """Keep class-prompt source separate from the upstream benchmark storage."""
     previous = pairfree.prompts
     pairfree.prompts = rosetta_prompts
     try:
@@ -155,7 +148,6 @@ def pinned_class_prompts(pairfree):
 
 @contextmanager
 def prh_modules(upstream):
-    """Provide the pinned PRH training and evaluation modules."""
     upstream = Path(upstream).resolve()
     provenance = verify_prh_source(upstream)
     loaded_package = sys.modules.get("prh")

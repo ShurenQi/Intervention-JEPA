@@ -1,5 +1,3 @@
-"""Training category probes and intervention-sequence evaluation."""
-
 import torch
 from worldrep.data.controlled.protocol import PredictionQuery
 from worldrep.data.controlled.protocol import correspondence
@@ -16,7 +14,6 @@ def compose_matrix(relations, word):
 
 
 def word_world(dataset, index, word):
-    """Render the final state and complete-path visible region from original pixels."""
     image, source, _, _, boxes = dataset.world(index)
     states = [source]
     for g in word:
@@ -59,7 +56,6 @@ def balanced_indices(dataset, per_class, seed):
 
 
 def fit_category(train_Z, labels, classes, ridge):
-    """Fit a standardized affine ridge classifier on training originals."""
     X = train_Z.double()
     center, scale = X.mean(0), X.std(0).clamp_min(1e-6)
     X = (X - center) / scale

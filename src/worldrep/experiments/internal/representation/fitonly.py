@@ -1,5 +1,3 @@
-"""Feature-only posttraining from the shared prepared initialization."""
-
 from worldrep.common.provenance import source_hashes
 import copy
 import hashlib
@@ -64,7 +62,6 @@ def fitonly_weights(base, arm=ARM, coefficient=1.0):
 
 
 def feature_terms(model, unused_head, relations, batch):
-    """Compute relation-fit terms on matched feature endpoints."""
     source, target = (model(batch.o0), model(batch.og))
     predicted = transport(
         source,
@@ -85,7 +82,6 @@ backward_fitonly = partial(objectives.backward_post, first_order_fn=feature_term
 def backward_fitonly_distributed(
     batch, model, head, R, zero_loss, weights, cfg, device, step, *, audit=False
 ):
-    """Accumulate global zero-order and relation-fit gradients."""
     from worldrep.models.vision import image_views
 
     first_order_terms = feature_terms
@@ -214,7 +210,6 @@ def validate_fitonly(cfg):
 
 
 def procrustes(statistics):
-    """Minimize the equal-original relation-fit risk over O(d)."""
     matrices, details = ([], [])
     for item in statistics:
         moment = item.finish()["c"]
@@ -304,7 +299,6 @@ def update_fitonly_R(
 
 
 def import_common_setup(cfg, world_size=4):
-    """Initialize from the common encoder, head, relation and optimizer state."""
     return import_prepared_setup(
         cfg,
         world_size,
@@ -319,7 +313,6 @@ def import_common_setup(cfg, world_size=4):
 
 
 def match_reference_fitonly(cfg, root, report, goal):
-    """Record fit-only measurements and matched control comparisons."""
 
     def commit():
         record = report["variants"][ARM]
@@ -379,7 +372,6 @@ def fitonly_cycle(
     *,
     audit=False,
 ):
-    """Perform one zero-order and relation-fit encoder update."""
     if cfg["train"].get("mode") != "joint":
         raise ValueError("Training requires mode=joint")
     if arm != ARM or completed < 0:

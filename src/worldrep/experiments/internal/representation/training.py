@@ -1,5 +1,3 @@
-"""Prepare shared E/q/R states and train representation ablations."""
-
 from worldrep.experiments.internal.representation.identity import model_digest
 from worldrep.common.provenance import source_hashes
 from worldrep.common.io import utc
@@ -104,7 +102,6 @@ def validate_data(cfg):
 
 
 def sum_preparation_gradients(parameters):
-    """Sum preparation gradients across rank shards."""
     if not ddp.active():
         return
     parameters = list(parameters)
@@ -118,7 +115,6 @@ def sum_preparation_gradients(parameters):
 
 
 def preparation_batch_count(batch, cfg, *, require_configured_batch=True):
-    """Count originals across the distributed statistical batch."""
     worlds = batch.worlds if hasattr(batch, "worlds") else (batch,)
     first = worlds[0]
     valid = first.split == "train" and all(
@@ -143,7 +139,6 @@ def preparation_batch_count(batch, cfg, *, require_configured_batch=True):
 
 
 def backward_preparation_zero(batch, model, head, R, zero, cfg, device, step):
-    """Accumulate zero-order gradients over the global batch."""
     from worldrep.methods.vision.invariants import require_deterministic_carrier
 
     require_deterministic_carrier(model)
@@ -189,7 +184,6 @@ def backward_preparation_zero(batch, model, head, R, zero, cfg, device, step):
 
 
 def restore_training_rng(saved, setup, device):
-    """Restore the rank-specific initialization or checkpoint random state."""
     if saved is not None and "rng_by_rank" in saved:
         ddp.restore_rank_rng(saved["rng_by_rank"], device)
     elif setup.get("preparation_world_size", 1) > 1:
@@ -292,7 +286,6 @@ def calibrate_weights(
 
 
 def reconcile_metrics(directory, committed_step):
-    """Retain metric records through the committed checkpoint."""
     path = metrics_path(directory)
     if not path.exists():
         if committed_step:
@@ -316,7 +309,6 @@ def reconcile_metrics(directory, committed_step):
 def validate_model_interfaces(
     model, head, R, cfg, device, *, dataset_class=LeJEPAData, collate_fn=collate_post
 ):
-    """Validate model outputs and global-batch gradient calculations."""
     prior_tf32 = (
         torch.backends.cuda.matmul.allow_tf32,
         torch.backends.cudnn.allow_tf32,
@@ -477,7 +469,6 @@ def update_R(
 
 
 def learning_rate_factor(cfg, step):
-    """Evaluate the shared warmup and cosine learning-rate schedule."""
     options = cfg["train"]
     total, warm, t = (options["steps"], options["warmup_steps"], step + 1)
     if step < 0 or not 1 <= warm < total:
@@ -539,7 +530,6 @@ def validate_training(cfg):
 
 
 def loss_weights(base_weights, arm, coefficient=1.0):
-    """Set each ablation objective from the shared calibrated weights."""
     if arm not in JOINT_ARMS:
         raise ValueError("Unknown training arm")
     return LossWeights(
@@ -609,7 +599,6 @@ def parameter_change(module, before, *, projector=None):
 
 
 def frozen_head_update(batch, model, head, R, weights, optimizer, cfg, device):
-    """Update q under the first-order outcome objective with E fixed."""
     if any((p.requires_grad for p in model.parameters())):
         raise ValueError("q adaptation requires a fully frozen encoder/projector")
     optimizer.zero_grad(set_to_none=True)
@@ -670,7 +659,6 @@ def joint_cycle(
     *,
     audit=False,
 ):
-    """Perform one joint encoder and readout update."""
     if cfg["train"].get("mode") != "joint":
         raise ValueError("Training requires mode=joint")
     if arm not in JOINT_ARMS or completed < 0:
@@ -832,7 +820,6 @@ def make_checkpoint(
 
 
 def evaluate_matched_node(cfg, root, report, goal):
-    """Evaluate all configured arms on matched worlds and views."""
     return ddp.leader_call(_evaluate_matched_node, cfg, root, report, goal)
 
 
@@ -1405,7 +1392,6 @@ def validate(cfg):
 
 
 def validate_intervention_geometry(cfg, root):
-    """Validate rendered endpoints and action-frame transport."""
     data = ControlledImageNet(cfg, "dev")
     p = data.protocol
     if not isinstance(p, RigidProtocol):

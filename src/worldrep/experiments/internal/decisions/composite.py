@@ -1,5 +1,3 @@
-"""Counterfactual task decisions under ordered intervention sequences."""
-
 from worldrep.common.provenance import source_hashes as sources
 
 from worldrep.common.paths import CONFIG_ROOT
@@ -184,7 +182,6 @@ def permuted_support(mask, g, hw):
 
 
 def public_geometry(actions, sequence, protocol):
-    """Construct a common visible region for all execution paths."""
     sequence = word(sequence)
     if (
         actions.ndim != 3
@@ -262,7 +259,6 @@ def prepare_sources(dataset, indices):
 
 
 def build_bank(dataset, indices, sequence, candidates, *, prepared=None):
-    """Render final states directly from original pixels."""
     sequence = word(sequence)
     prepared = prepare_sources(dataset, indices) if prepared is None else prepared
     if prepared["ids"] != [dataset.records[i]["id"] for i in indices]:
@@ -330,7 +326,6 @@ def _order_control_applies(sequence):
 def predict_outcomes(
     model, predictor, relations, readout, source, actions, sequence, protocol, device
 ):
-    """Predict from source pixels and public intervention sequences."""
     sequence, device = word(sequence), torch.device(device)
     source, actions = source.to(device), actions.to(device)
     geometry = public_geometry(actions, sequence, protocol)
@@ -418,7 +413,6 @@ def _same_tensor(value, expected, label):
 
 
 def validate_chunk(row, cfg, identity, query, expected_ids, protocol):
-    """Validate a block of independent-original measurements."""
     if (
         row.get("identity") != identity
         or row.get("ids") != expected_ids
@@ -792,7 +786,6 @@ def run(cfg, base, payload, output, device, progress):
 
 
 def checked_results(root, cfg):
-    """Load and validate the complete set of query blocks."""
     from worldrep.data.controlled.dataset import build_protocol
 
     validate_config(cfg)
@@ -892,7 +885,6 @@ def checked_results(root, cfg):
 
 
 def summarize(root, cfg):
-    """Summarize paired methods and bases over independent originals."""
     validate_config(cfg)
     root = Path(root)
     reports, results = checked_results(root, cfg)

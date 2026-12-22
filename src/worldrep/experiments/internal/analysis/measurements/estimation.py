@@ -1,5 +1,3 @@
-"""Estimate relation errors from finite sets of original images."""
-
 from worldrep.common.paths import data_root
 from worldrep.common.io import sha256
 from worldrep.common.io import identity as record_identity
@@ -79,7 +77,6 @@ def configuration(config=None):
 
 
 def subset_buckets(originals, budgets, repeats, seed):
-    """Construct nested subsets from one permutation per repeat."""
     if budgets[-1] > originals or budgets != sorted(set(budgets)):
         raise ValueError("Invalid nested original budgets")
     rng = np.random.default_rng(seed)
@@ -93,10 +90,6 @@ def subset_buckets(originals, budgets, repeats, seed):
 def per_original_moments(
     coordinate, target, valid, device="cpu", include_covariance=True
 ):
-    """Compute C_i = sum_p y_ip x_ip.T / visible_patches_i.
-
-    Each original receives equal weight. Relations act on column vectors,
-    so row-vector predictions use x @ R.T."""
     x, y = np.asarray(coordinate), np.asarray(target)
     valid = np.asarray(valid, bool)
     if (
@@ -162,7 +155,6 @@ def risk(relation, stats):
 
 
 def action_variability(relation, reference, source_covariance):
-    """Measure held-out disagreement with the full-budget relation."""
     difference = np.asarray(relation, np.float64) - reference
     return max(0.0, float(np.sum((difference @ source_covariance) * difference)))
 
@@ -235,7 +227,6 @@ def _scalar_stats(stats, g):
 
 
 def estimate_rows(buckets, energy_x, energy_y, dev, budgets, reference_originals=None):
-    """Fit nested subsets and evaluate fixed held-out moments."""
     repeats, _, primitives, channels, _ = buckets.shape
     if (
         primitives != 4

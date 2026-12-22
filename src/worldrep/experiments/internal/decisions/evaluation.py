@@ -1,5 +1,3 @@
-"""Counterfactual task decisions with matched frozen models."""
-
 from worldrep.common.provenance import source_hashes as sources
 
 from worldrep.common.io import identity as _json_digest
@@ -28,7 +26,6 @@ from worldrep.experiments.internal.decisions.planning import score_decisions
 
 
 def validate_originals(dataset, indices, progress):
-    """Validate the indexed RGB images in the fixed development cohort."""
     from worldrep.common.paths import local_path
 
     rows = []
@@ -339,7 +336,6 @@ def run(cfg, base, payload, output, device, progress):
 
 
 def summarize(root, cfg):
-    """Compare bases on matched originals with paired resampling."""
     root = Path(root)
     reports, queries = {}, {}
     for base in cfg["bases"]:

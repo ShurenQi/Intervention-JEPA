@@ -1,5 +1,3 @@
-"""Static architecture, layering, and import-integrity tests."""
-
 from pathlib import Path
 import tempfile
 import unittest

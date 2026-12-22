@@ -1,5 +1,3 @@
-"""COCO consistency, Flickr retrieval and WIT neighborhood agreement."""
-
 from pathlib import Path
 from worldrep.common.io import write_json
 from worldrep.common.runtime import binding
@@ -85,7 +83,6 @@ def fit_map(root, vision, text, seed, output, *, workers=8, kind="unpaired"):
 
 
 def score_coco(root, maps, vision, text, classification, output):
-    """Score each fixed map and aggregate means and sample standard deviations."""
     from prh import pairfree as pf
     from worldrep.data import records as data
 
@@ -182,7 +179,6 @@ def score_wit(vision_layers, text_layers, neighbors=10):
 
 
 def evaluate_coco(root, recipe, inputs, output, device, pf):
-    """Prepare optional text features and score the fixed COCO mappings."""
     from worldrep.experiments.external.features import coco_text_inputs
 
     inputs = coco_text_inputs(root, recipe, inputs, output, device, pf)
@@ -197,7 +193,6 @@ def evaluate_coco(root, recipe, inputs, output, device, pf):
 
 
 def evaluate_flickr(root, recipe, inputs, output, device):
-    """Prepare optional text features and score the fixed FLICKR mappings."""
     from worldrep.data.records import read_bound
     from worldrep.experiments.external.features import flickr_text_inputs
 
@@ -223,7 +218,6 @@ def evaluate_flickr(root, recipe, inputs, output, device):
 
 
 def fit_map_from_inputs(root, recipe, inputs, output):
-    """Fit the configured mapping and save its measurement record."""
     result = fit_map(
         root,
         inputs["vision"],
@@ -238,7 +232,6 @@ def fit_map_from_inputs(root, recipe, inputs, output):
 
 
 def evaluate_wit(root, recipe, inputs, output, device):
-    """Score WIT layer features and record their model protocol."""
     from worldrep.experiments.external.features import wit_layers
     from worldrep.models.encoders import QWEN_WIT_REVISION
     from worldrep.common.io import write_result
@@ -262,7 +255,6 @@ def evaluate_wit(root, recipe, inputs, output, device):
 
 
 def published_references(root, inputs, output):
-    """Load hash-bound published comparison records."""
     from worldrep.common.io import write_result
 
     from worldrep.data.records import read_bound

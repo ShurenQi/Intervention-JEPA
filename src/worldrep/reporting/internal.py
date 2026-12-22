@@ -1,13 +1,3 @@
-"""Reporting builders for within-representation visual-world results (Section 3.1).
-
-Produces English IEEEtran LaTeX tables, Markdown summaries, and structured JSON for:
-  - Table 2: Primitive ablation across Passive JEPA, Fit Only, Anchor Only, and Intervention JEPA
-  - Table 3: Zero-shot compositionality on unseen geometric (e_geo) and photometric (e_pho) paths
-  - Table 5: Counterfactual prediction with frozen-base action predictors
-  - Table 6: Active counterfactual decision making (Succ and e_task)
-  - Fig. 6:  Finite-sample operator learnability (excess risk e_risk(n) and operator error e_op(n))
-"""
-
 import gzip
 import json
 from pathlib import Path
@@ -86,7 +76,6 @@ def _improvement(baseline, proposed):
 
 
 def _load_nodes(root, spec):
-    """Load shared-step evaluation nodes for representation arms."""
     arms = spec.get("representations", {})
     reports = {name: _read_payload(_resolve(root, path)) for name, path in arms.items()}
     if not reports:
@@ -145,7 +134,6 @@ def _latex_table(caption, label, colspec, headers, rows):
 
 
 def build_table2_ablation(nodes):
-    """Table 2: Single-step connection learning & objective synergy (e_geo and e_pho)."""
     arm_order = [
         ("zero", "JEPA (L^(0))"),
         ("fitonly", "Fit Only"),
@@ -233,7 +221,6 @@ def build_table2_ablation(nodes):
 
 
 def build_table3_composition(nodes):
-    """Table 3: Zero-shot compositionality under Intervention JEPA (e_geo and e_pho)."""
     if "joint" not in nodes:
         return None
     joint = nodes["joint"]
@@ -298,7 +285,6 @@ def build_table3_composition(nodes):
 
 
 def build_table5_counterfactual(root, spec):
-    """Table 5: Counterfactual prediction on frozen representation + action predictor."""
     actions = spec.get("actions", {})
     if "joint" not in actions or "initial" not in actions:
         return None
@@ -366,7 +352,6 @@ def build_table5_counterfactual(root, spec):
 
 
 def build_table6_decisions(root, spec):
-    """Table 6: Active counterfactual action selection (Succ and e_task)."""
     dec = spec.get("decisions", {})
     if not dec:
         return None
@@ -439,7 +424,6 @@ def build_table6_decisions(root, spec):
 
 
 def build_fig6_estimation(root, spec):
-    """Fig. 6: Finite-sample operator learnability (e_risk(n) and e_op(n), Prop. 4)."""
     est_path = spec.get("estimation")
     if not est_path:
         return None
@@ -470,7 +454,6 @@ def build_fig6_estimation(root, spec):
 
 
 def build(root, spec, output):
-    """Build all available core internal tables (Tables 2, 3, 5, 6) and Fig. 6 data."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     nodes = _load_nodes(root, spec)

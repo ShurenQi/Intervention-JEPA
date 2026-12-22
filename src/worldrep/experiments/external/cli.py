@@ -1,5 +1,3 @@
-"""CLI for cross-representation Platonic consistency experiments (Section 3.2)."""
-
 import argparse
 import copy
 import json
@@ -126,7 +124,6 @@ def execute(task, config, root, output, device=None, stop_after=None):
 
 
 def run(task, config, root, output, device=None, stop_after=None):
-    """Execute one cross-modal experiment task and record metadata."""
     root = Path(root).resolve()
     output = Path(output)
     output = (output if output.is_absolute() else root / output).resolve()
@@ -144,7 +141,10 @@ def run(task, config, root, output, device=None, stop_after=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="worldrep external", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="worldrep external",
+        description="Cross-representation image-text experiments.",
+    )
     parser.add_argument("task", choices=["list", *TASKS], nargs="?", default="list")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--case")

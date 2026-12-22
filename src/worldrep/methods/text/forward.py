@@ -1,12 +1,9 @@
-"""Deterministic paired encoding for text intervention learning."""
-
 from contextlib import contextmanager
 import torch
 
 
 @contextmanager
 def paired_forward_mode(backbone, device):
-    """Disable dropout and autocast while preserving the caller's gradient mode."""
     modes = [(module, module.training) for module in backbone.modules()]
     try:
         backbone.eval()

@@ -1,5 +1,3 @@
-"""Verify package layering, import targets, and absence of dependency cycles."""
-
 import argparse
 import ast
 import importlib.util
@@ -52,7 +50,6 @@ def _module_symbols(tree):
 
 
 def structure(root):
-    """Statically verify layered imports, symbols, and acyclicity under src/."""
     root = Path(root)
     errors = []
     graph = {}
@@ -164,7 +161,9 @@ def structure(root):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Verify package layering, import targets, and acyclicity."
+    )
     parser.add_argument("--root", type=Path, default=project_root())
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)

@@ -1,5 +1,3 @@
-"""Evaluate trained visual-world representations and frozen-base action models."""
-
 import json
 from pathlib import Path
 
@@ -19,7 +17,6 @@ def _checkpoint(path):
 
 
 def representation(checkpoint, output, device):
-    """Evaluate a trained visual representation on primitive and composite paths (Tables 2-3)."""
     import torch
     from worldrep.experiments.internal.representation.evaluation import evaluate
     from worldrep.methods.vision.objectives import LossWeights
@@ -56,7 +53,6 @@ def representation(checkpoint, output, device):
 
 
 def dynamics(base, root, output, device, progress, cfg=None):
-    """Evaluate a frozen-base action predictor on counterfactual pathways (Table 5)."""
     from worldrep.experiments.internal.decisions.inputs import load_completed
     from worldrep.experiments.internal.dynamics.evaluation import evaluate_actions
     from worldrep.experiments.internal.metrics import choose_indices

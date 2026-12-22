@@ -1,5 +1,3 @@
-"""Resolve data traversals and optimizer-update budgets."""
-
 import copy
 import json
 import math
@@ -66,7 +64,6 @@ def read_config(path):
 
 
 def updates_until_epoch(cfg, epoch, committed_steps):
-    """Count updates to the target epoch within the configured schedule."""
     if (
         not isinstance(epoch, int)
         or isinstance(epoch, bool)

@@ -1,5 +1,3 @@
-"""Source-file identities."""
-
 from pathlib import Path
 from worldrep.common.io import sha256
 from worldrep.common.paths import PACKAGE_ROOT

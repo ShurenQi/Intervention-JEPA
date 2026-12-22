@@ -1,11 +1,3 @@
-"""Controlled states, image rendering and geometric correspondences.
-
-Images use linear RGB. Geometry uses (x, y) in [-1, 1] with
-align_corners=False. Training draws independent per-image primitives.
-Counterfactual actions lie in the intersection of the original and
-transported action supports.
-"""
-
 from dataclasses import dataclass, replace
 from enum import IntEnum
 from typing import Sequence
@@ -18,7 +10,6 @@ SAMPLING_VERSION = "independent-start-action-v1"
 
 
 class RigidPrimitive(IntEnum):
-    """Primitive identifiers for rotation, reflection, brightness and contrast."""
 
     ROT = 0
     MIRROR = 1
@@ -28,7 +19,6 @@ class RigidPrimitive(IntEnum):
 
 @dataclass(frozen=True)
 class RigidProtocol:
-    """Parameters for rotation, reflection, brightness and contrast interventions."""
 
     beta: float
     gamma: float
@@ -131,7 +121,6 @@ def _validate_action_support(a: Tensor, p: RigidProtocol):
 def sample_actions(
     n: int, p: RigidProtocol, like: Tensor, *, generator: torch.Generator | None = None
 ):
-    """Sample training actions independently of the intervention."""
     return (
         torch.rand(n, 2, device=like.device, dtype=like.dtype, generator=generator) * 2
         - 1
@@ -139,7 +128,6 @@ def sample_actions(
 
 
 def transport_action(a: Tensor, g: RigidPrimitive | Tensor, p: RigidProtocol):
-    """Transport an action in the counterfactual query support."""
     _validate_action_support(a, p)
     G, _, _ = p.operator(g, a)
     ag = torch.linalg.solve(G, a[..., None]).squeeze(-1)
@@ -178,7 +166,6 @@ class SamplingMap:
 def correspondence(
     source: State, target: State, hw: tuple[int, int], path: Sequence[State] = ()
 ):
-    """Construct direct geometric correspondence and common visibility."""
     q = centers(hw, source.c)
     points = world_points(target, q)
     delta = (points - source.c[:, None, None, :]).flatten(1, 2)
@@ -212,7 +199,6 @@ def correspondence(
 
 
 class _FixedGeometryBilinear(torch.autograd.Function):
-    """Bilinear resampling with the transpose interpolation operator as its adjoint."""
 
     @staticmethod
     def forward(ctx, spatial, grid):
@@ -292,24 +278,17 @@ class PredictionQuery:
 
 
 def srgb_to_linear(value: Tensor):
-    """Convert sRGB channel values to linear-light RGB."""
     return torch.where(
         value <= 0.04045, value / 12.92, ((value + 0.055) / 1.055).pow(2.4)
     )
 
 
 def linear_to_srgb(value: Tensor):
-    """Convert linear-light RGB to sRGB with a finite inactive-branch derivative."""
     high = 1.055 * value.clamp_min(1e-12).pow(1 / 2.4) - 0.055
     return torch.where(value <= 0.0031308, 12.92 * value, high)
 
 
 def render(image: Tensor, s: State, p: RigidProtocol, boxes: Tensor):
-    """Render an observation and patch outcomes from the source image.
-
-    Outcomes are mean linear RGB and box occupancy. Boxes have shape
-    [B, N, 4] with normalized source-image XYXY coordinates.
-    """
     if image.ndim != 4 or image.shape[1] != 3 or len(image) != len(s.c):
         raise ValueError("Expected a shared linear-RGB image [B,3,H,W]")
     if boxes.ndim != 3 or boxes.shape[0] != len(image) or boxes.shape[-1] != 4:
@@ -363,7 +342,6 @@ class ControlledBatch:
     boxes_available: Tensor | None = None
 
     def select(self, selection):
-        """Select rows from a previously rendered batch."""
         ids = tuple(self.image_ids[i] for i in range(len(self.image_ids))[selection])
 
         def query(q):
@@ -454,10 +432,6 @@ def make_batch(
     source_render=None,
     action_render=None,
 ):
-    """Render matched source, intervention and action endpoints from one image.
-
-    Training uses single-primitive interventions.
-    """
     g = torch.as_tensor(g, device=s.c.device, dtype=torch.long)
     if g.shape != (len(image),):
         raise ValueError(

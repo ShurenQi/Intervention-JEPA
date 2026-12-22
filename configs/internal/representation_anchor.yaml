@@ -1,4 +1,3 @@
-# Same 100-epoch schedule and calibrated start; only fit1 is removed after setup.
 seed: 0
 output: outputs/worldrep/representation-anchor
 common_initialization: outputs/worldrep/representation

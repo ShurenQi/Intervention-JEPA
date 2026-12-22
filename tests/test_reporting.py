@@ -1,5 +1,3 @@
-"""End-to-end tests for English IEEEtran reporting (Tables 2, 3, 5-9 & Figs. 6, 13)."""
-
 import json
 from pathlib import Path
 import tempfile
@@ -78,7 +76,6 @@ class ReportingTests(unittest.TestCase):
     def test_build_core_internal_and_external_tables_and_figures(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            # 1. Internal fixtures (Tables 2, 3, 5, 6 & Fig. 6)
             (root / "rep_main.json").write_text(
                 json.dumps(
                     {
@@ -143,7 +140,6 @@ class ReportingTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            # 2. External fixtures (Tables 7, 8, 9 & Fig. 13)
             (root / "coco_first.json").write_text(
                 json.dumps(
                     {

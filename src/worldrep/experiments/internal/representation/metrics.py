@@ -1,5 +1,3 @@
-"""Affine task probes and matched feature-path measurements."""
-
 import math
 import hashlib
 import numpy as np
@@ -90,9 +88,6 @@ def _risk(prediction, truth, valid, boxes):
 
 
 def fit_probe(views, ridge):
-    """Fit an affine probe on training source and primitive features.
-
-    RGB uses every original; occupancy uses originals with box annotations."""
     if not views or not math.isfinite(ridge) or ridge < 0:
         raise ValueError("Require TRAIN views and a finite nonnegative ridge")
     first = views[0]

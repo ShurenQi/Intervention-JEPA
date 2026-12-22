@@ -1,5 +1,3 @@
-"""Text encoders with model-specific pooling rules."""
-
 from pathlib import Path
 from worldrep.common.runtime import offline_mode
 from worldrep.models.identity import PUBLIC_MODELS, MODEL_REVISIONS
@@ -10,7 +8,6 @@ QWEN_WIT_REVISION = MODEL_REVISIONS[PUBLIC_MODELS["qwen"]]
 
 
 def qwen_wit_layers(features, checkpoint, texts, *, batch_size=32, device=None):
-    """Extract PRH layer means from the pinned Qwen checkpoint."""
     import hashlib
     import json
 
@@ -49,7 +46,6 @@ def qwen_wit_layers(features, checkpoint, texts, *, batch_size=32, device=None):
 
 
 def checkpoint_location(kind, value, root=None):
-    """Resolve a trained checkpoint or a public model snapshot."""
     if isinstance(value, str) and value == PUBLIC_MODELS.get(kind):
         return value
     from worldrep.data.records import checked_path
@@ -60,7 +56,6 @@ def checkpoint_location(kind, value, root=None):
 def autoregressive_mean(
     torch, model, input_ids, attention_mask, eos, pad, steps=NEW_TOKENS
 ):
-    """Mean causal states from the final prompt token through the EOS-predictor state."""
     lengths = attention_mask.sum(dim=1)
     positions = (attention_mask.cumsum(dim=1) - 1).masked_fill(attention_mask == 0, 1)
     with torch.inference_mode():
@@ -99,7 +94,6 @@ def autoregressive_mean(
 
 
 class QwenGenerativeEncoder:
-    """Pool Qwen states along the benchmark's generated description trajectory."""
 
     def __init__(self, torch, checkpoint, device="cuda:0"):
         from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -177,7 +171,6 @@ class QwenGenerativeEncoder:
 
 
 def build_encoder(kind, checkpoint, device="cpu", batch_size=128):
-    """Construct the selected text encoder and pooling rule."""
     import torch
     from transformers import AutoTokenizer, AutoModel
 
@@ -356,10 +349,6 @@ def encode_rows(encoder, texts, batch_size=128, normalize=False):
 
 
 def grouped_rows(encoder, captions, batch_size=128):
-    """Reduce each image's captions using the encoder-specific pooling rule.
-
-    For encoders without a grouped rule, normalize each caption in FP32, sum
-    within each image, renormalize and store BF16 states."""
     import torch
 
     if hasattr(encoder, "grouped"):

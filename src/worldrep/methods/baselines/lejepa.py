@@ -1,5 +1,3 @@
-"""Existing image and text LeJEPA objectives."""
-
 import math
 import torch
 from torch import nn
@@ -7,7 +5,6 @@ from worldrep.vendor import lejepa
 
 
 class GlobalEppsPulley(lejepa.univariate.EppsPulley):
-    """Epps-Pulley statistic over a global batch of independent instances."""
 
     def forward(self, x):
         xt = x.unsqueeze(-1) * self.t
@@ -18,7 +15,6 @@ class GlobalEppsPulley(lejepa.univariate.EppsPulley):
 
 
 class GlobalSlicing(lejepa.multivariate.SlicingUnivariateTest):
-    """Sliced distribution test with update-indexed random projections."""
 
     def forward(self, x):
         with torch.no_grad():
@@ -32,7 +28,6 @@ class GlobalSlicing(lejepa.multivariate.SlicingUnivariateTest):
 
 
 class LeJEPALoss(nn.Module):
-    """Global-view feature matching with a sliced Gaussianity regularizer."""
 
     def __init__(self, slices=1024, lamb=0.05, t_max=3.0, points=17):
         super().__init__()
@@ -73,7 +68,6 @@ class LeJEPALoss(nn.Module):
 
 
 def zero_order_loss(model, view_tokens, device):
-    """Apply the PRH LeJEPA objective to two global and six local caption views."""
     if len(view_tokens) != 8:
         raise ValueError("The PRH objective requires two global and six local views")
     views = [x.to(device) for x in view_tokens]

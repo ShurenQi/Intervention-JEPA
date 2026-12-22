@@ -1,5 +1,3 @@
-"""Caption decoder training and fixed-map evaluation."""
-
 from pathlib import Path
 from worldrep.common.runtime import binding
 from worldrep.common.io import identity, write_json, write_tensor
@@ -9,7 +7,6 @@ import time
 
 
 def caption_loss_sum(torch, decoder, condition, tokens):
-    """Sum token cross-entropy over non-padding targets."""
     from torch.nn import functional as F
 
     bert = decoder.decoder.bert
@@ -42,7 +39,6 @@ def validate_stop_after(stop_after):
 def train(
     root, recipe, tokens, latents, mapping, output, *, stop_after=None, progress=None
 ):
-    """Train a caption decoder on fixed, normalized text representations."""
     validate_stop_after(stop_after)
     import torch
     from prh.models import CaptionDecoder
@@ -211,7 +207,6 @@ def generate(decoder, mapping, images, *, batch_size=32, max_length=32, device="
 
 
 def measurements(predictions, references):
-    """Compute corpus scores and per-image metrics for generated captions."""
     from pycocoevalcap.bleu.bleu import Bleu
     from pycocoevalcap.cider.cider import Cider
 
@@ -246,7 +241,6 @@ def evaluate(
     *,
     image_paths=None,
 ):
-    """Average caption metrics over all fixed maps."""
     import torch
     from prh.models import CaptionDecoder
     from prh.pairfree import Map
@@ -348,7 +342,6 @@ def evaluate(
 
 
 def train_from_inputs(root, recipe, inputs, output, device, stop_after, pf):
-    """Load configured inputs for caption training."""
     import json
     from worldrep.data.records import checked_path
 
@@ -369,7 +362,6 @@ def train_from_inputs(root, recipe, inputs, output, device, stop_after, pf):
 
 
 def evaluate_from_inputs(root, recipe, inputs, output, device):
-    """Load configured inputs for caption evaluation."""
     from worldrep.data.records import read_bound
     from worldrep.data.records import flickr_captions
 

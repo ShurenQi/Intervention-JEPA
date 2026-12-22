@@ -1,5 +1,3 @@
-"""Recap caption columns in their source row order."""
-
 from contextlib import contextmanager
 import hashlib
 import json
@@ -201,7 +199,6 @@ def _table(path, identity, cache):
 
 
 def mapped_columns(files, keys, *, cache_root, manifest_path=None):
-    """Read caption columns as source-bound memory-mapped Arrow arrays."""
     import pyarrow as pa
 
     keys = tuple(keys)

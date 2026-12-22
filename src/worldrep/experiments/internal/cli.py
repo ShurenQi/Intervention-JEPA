@@ -1,5 +1,3 @@
-"""CLI for within-representation controlled visual-world experiments (Section 3.1)."""
-
 import argparse
 from contextlib import contextmanager
 import json
@@ -30,7 +28,7 @@ ALLOWED_ACTIONS = {
 def parser():
     argument_parser = argparse.ArgumentParser(
         prog="worldrep internal",
-        description=__doc__,
+        description="Controlled visual-world experiments.",
     )
     argument_parser.add_argument(
         "task", choices=["list", *TASKS], nargs="?", default="list"
@@ -264,7 +262,6 @@ def main(argv=None):
                 return task.summarize(output, cfg)
             return task.run(cfg, args.base, payload, output, device, progress)
 
-        # estimation: Fig. 6 finite-sample operator learnability
         from worldrep.experiments.internal.analysis.measurements import (
             estimation as module,
         )

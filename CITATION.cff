@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "Representing and Intervening: A Theory of Dynamic Invariance in World Models"
-message: "If you use this software or theory in your research, please cite our paper."
+message: "If you use this software or theory in your research, please cite our preprint."
 type: software
 license: MIT
 repository-code: "https://github.com/ShurenQi/Intervention-JEPA"
@@ -22,7 +22,7 @@ authors:
     given-names: Fenglei
     affiliation: "City University of Hong Kong"
 preferred-citation:
-  type: article
+  type: generic
   title: "Representing and Intervening: A Theory of Dynamic Invariance in World Models"
   authors:
     - family-names: Qi
@@ -35,5 +35,6 @@ preferred-citation:
       given-names: Dayang
     - family-names: Fan
       given-names: Fenglei
-  journal: "IEEE Transactions on Pattern Analysis and Machine Intelligence"
   year: 2026
+  notes: "Preprint"
+  url: "https://github.com/ShurenQi/Intervention-JEPA"
