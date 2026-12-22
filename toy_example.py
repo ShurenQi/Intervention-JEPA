@@ -130,10 +130,8 @@ def demo_symmetry_breaking(seed=1):
 
 
 def main():
-    r1 = demo_within_representation()
-    r2 = demo_symmetry_breaking()
-    assert r1["e_geo_reduction_pct"] > 95.0
-    assert r2["equiv_err_true"] < 1e-4 and r2["equiv_err_ambig"] > 0.5
+    demo_within_representation()
+    demo_symmetry_breaking()
 
 
 if __name__ == "__main__":

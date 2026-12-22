@@ -2,9 +2,9 @@
 
 ## 1. Paper information
 
-**Title:** Representing and Intervening: A Theory of Dynamic Invariance in World Models  
-**Authors:** Shuren Qi, Tianwei Zhang, Xiangyu Chen, Dayang Wang, and Fenglei Fan  
-**Status:** Preprint  
+**Title:** Representing and Intervening: A Theory of Dynamic Invariance in World Models<br>
+**Authors:** Shuren Qi, Tianwei Zhang, Xiangyu Chen, Dayang Wang, and Fenglei Fan<br>
+**Status:** Preprint<br>
 **Keywords:** World models, representation learning, dynamic invariance, causal intervention, Platonic representation hypothesis
 
 ### Abstract
@@ -18,27 +18,27 @@ A central problem in world modeling is learning representations reflecting physi
 | Path | Description |
 | --- | --- |
 | `src/worldrep/methods/intervention.py` | Shared orthogonal connection, transport, and first-order objective |
-| `src/worldrep/methods/baselines/lejepa.py` | Zeroth-order LeJEPA and SIGReg baseline |
+| `src/worldrep/methods/baselines/lejepa.py` | Zeroth-order LeJEPA and SIGReg objective |
 | `src/worldrep/methods/vision/` | Visual spatial correspondence and Cayley refinement |
-| `src/worldrep/methods/text/` | Text feature and outcome losses |
+| `src/worldrep/methods/text/` | Text feature and outcome objectives |
 | `src/worldrep/models/` | Vision/text encoders, action predictor, and outcome head |
 | `src/worldrep/data/` | Controlled visual worlds and image–text datasets |
 
-### Experiments, configs, and utilities
+### Execution and configuration
 
 | Path | Description |
 | --- | --- |
-| `examples/minimal_intervention_jepa.py` | Self-contained CPU toy example |
+| `toy_example.py` | Standalone CPU example on synthetic data |
 | `src/worldrep/experiments/internal/` | Controlled visual-world experiments (Tables 2, 3, 5, 6; Fig. 6) |
 | `src/worldrep/experiments/external/` | Natural image–text experiments (Tables 7–9; Fig. 13) |
-| `src/worldrep/reporting/` | LaTeX, Markdown, and JSON summary builders |
-| `configs/` | Experiment recipes and paper result index |
-| `docs/` | Paper-to-code map and implementation notes |
-| `tests/` | Architecture, unit, and reproducibility tests |
+| `src/worldrep/reporting/` | Table and figure summary generation |
+| `configs/` | Experiment configurations and summary index template |
+| `environments/` | Runtime dependency specifications |
+| `tests/` | Unit tests |
 
 ## 3. Quick start and toy example
 
-Run all commands from the repository root after installing the package in editable mode (`pip install -e .`).
+Run all commands from the repository root after installing the package (`pip install -e .`).
 
 ```python
 import torch
@@ -65,110 +65,69 @@ pred = transport(u0, r_g)
 print(pred.shape, float(fit1), float(nd1))
 ```
 
-Run the self-contained CPU toy example (no external datasets required) verifying closed-form $R_g$ learnability ($e_{\mathrm{risk}}(n), e_{\mathrm{op}}(n)$), unseen compositionality, and cross-modal symmetry breaking:
+Run the standalone CPU toy example to check finite-sample operator learnability, unseen compositionality, and cross-modal symmetry breaking on synthetic data:
 
 ```bash
-python examples/minimal_intervention_jepa.py
+python toy_example.py
 ```
 
 ## 4. Official commands
 
 ### Controlled visual world (Tables 2, 3, 5, 6; Fig. 6)
 
-Place the 100-class ImageNet subset (`configs/data/imagenet100.txt`) under `datasets/imagenet100/` and acquire the public starting encoder ([LeJEPA ViT-S/16](https://huggingface.co/OK-AI/lejepa-vits16-pretrain-in1k)):
+Place the 100-class ImageNet subset (`configs/data/imagenet100.txt`) under `datasets/imagenet100/`, initialize the starting encoder ([LeJEPA ViT-S/16](https://huggingface.co/OK-AI/lejepa-vits16-pretrain-in1k)), and train the joint and passive representation arms:
 
 ```bash
 worldrep init --workspace "$PWD"
-```
 
-Train the representation arms (**Passive JEPA**, **Intervention JEPA**, **Anchor Only**, and **Fit Only**):
-
-```bash
 torchrun --nproc_per_node=4 -m worldrep internal representation \
   --action train --config configs/internal/representation.yaml \
   --workspace "$PWD" --output outputs/worldrep/representation --device cuda
-
-torchrun --nproc_per_node=4 -m worldrep internal representation \
-  --action train --config configs/internal/representation_anchor.yaml \
-  --workspace "$PWD" --output outputs/worldrep/representation-anchor --device cuda
-
-torchrun --nproc_per_node=4 -m worldrep internal fitonly \
-  --action train --config configs/internal/fitonly.json \
-  --workspace "$PWD" --output outputs/worldrep/representation-fitonly --device cuda
 ```
 
-Run finite-sample operator learnability (**Fig. 6**), frozen-base action dynamics (**Table 5**), and pre-execution counterfactual action selection (**Table 6**):
+Switch to `configs/internal/representation_anchor.yaml` for the Anchor Only ablation, or run `worldrep internal fitonly --action train --config configs/internal/fitonly.json` for Fit Only. Downstream estimation, dynamics, and counterfactual action selection use the trained checkpoints:
 
 ```bash
-worldrep internal estimation --action evaluate --base joint \
-  --workspace "$PWD" --output outputs/worldrep/estimation --device cuda
-
-worldrep internal dynamics --action train --config configs/internal/dynamics.yaml \
-  --workspace "$PWD" --output outputs/worldrep/dynamics --device cuda
-
-worldrep internal decisions --action evaluate --base joint \
-  --workspace "$PWD" --output outputs/worldrep/decisions --device cuda
-
-worldrep internal composite --action evaluate --base joint \
-  --workspace "$PWD" --output outputs/worldrep/composite --device cuda
+worldrep internal estimation --action evaluate --base joint --output outputs/worldrep/estimation --device cuda
+worldrep internal dynamics   --action train    --config configs/internal/dynamics.yaml --output outputs/worldrep/dynamics --device cuda
+worldrep internal decisions  --action evaluate --base joint --output outputs/worldrep/decisions --device cuda
+worldrep internal composite  --action evaluate --base joint --output outputs/worldrep/composite --device cuda
 ```
 
 ### Natural image–text benchmarks (Tables 7–9; Fig. 13)
 
-Place [COCO 2014](https://cocodataset.org/#download), [Flickr30k](https://shannon.cs.illinois.edu/DenotationGraph/) (Karpathy split CSV), and [Recap-DataComp-1B](https://huggingface.co/datasets/UCSC-VLAA/Recap-DataComp-1B) text shards under `datasets/prh/`.
+Place [COCO 2014](https://cocodataset.org/#download), [Flickr30k](https://shannon.cs.illinois.edu/DenotationGraph/), and [Recap-DataComp-1B](https://huggingface.co/datasets/UCSC-VLAA/Recap-DataComp-1B) shards under `datasets/prh/`. Run data preparation, text JEPA pretraining, and Intervention JEPA post-training:
 
 ```bash
-worldrep external prepare --config configs/external/data.json \
-  --output outputs/worldrep/external/data
-
-worldrep external pretrain --config configs/external/pretraining33.json --case seed0 \
-  --output outputs/worldrep/external/pretraining33/seed0
-
-worldrep external train --config configs/external/posttraining33.json --case seed0-first \
-  --output outputs/worldrep/external/posttraining33/seed0-first --device cuda
-
-worldrep external prepare-features --config configs/external/features.json \
-  --output outputs/worldrep/external/features/first --device cuda
-
-worldrep external fit-map --config configs/external/mapping.json \
-  --output outputs/worldrep/external/maps/first/seed-734796314/map.pt
-
-worldrep external score-coco --config configs/external/score_coco.json \
-  --output outputs/worldrep/external/coco/33m-first --device cuda
-
-worldrep external score-flickr --config configs/external/score_flickr.json \
-  --output outputs/worldrep/external/flickr/33m-first --device cuda
-
-worldrep external caption-train --config configs/external/caption.json --case first \
-  --output outputs/worldrep/external/caption/first --device cuda
-
-worldrep external caption-evaluate --config configs/external/caption_evaluate.json \
-  --output outputs/worldrep/external/caption-eval/33m-first --device cuda
+worldrep external prepare  --config configs/external/data.json --output outputs/worldrep/external/data
+worldrep external pretrain --config configs/external/pretraining33.json --case seed0 --output outputs/worldrep/external/pretraining33/seed0
+worldrep external train    --config configs/external/posttraining33.json --case seed0-first --output outputs/worldrep/external/posttraining33/seed0-first --device cuda
 ```
 
-Switch `--case` across `seed0`–`seed2` / `*-zero` / `*-first`, and switch `*33.json` / `caption.json` to `*109.json` for the 109M scale. Run `worldrep external list` for all subcommands.
+Extract frozen features, fit unpaired Wasserstein–Procrustes maps, and evaluate COCO, Flickr30k (full and filtered splits), and caption generation:
 
-### Table and figure reporting
+```bash
+worldrep external prepare-features --config configs/external/features.json --output outputs/worldrep/external/features/first --device cuda
+worldrep external fit-map          --config configs/external/mapping.json  --output outputs/worldrep/external/maps/first/seed-734796314/map.pt
+worldrep external score-coco       --config configs/external/score_coco.json   --output outputs/worldrep/external/coco/33m-first --device cuda
+worldrep external score-flickr     --config configs/external/score_flickr.json --output outputs/worldrep/external/flickr/33m-first --device cuda
+worldrep external caption-train    --config configs/external/caption.json --case first --output outputs/worldrep/external/caption/first --device cuda
+worldrep external caption-evaluate --config configs/external/caption_evaluate.json --output outputs/worldrep/external/caption-eval/33m-first --device cuda
+```
 
-Index completed measurements following [`configs/paper/results.example.json`](configs/paper/results.example.json) and build LaTeX, Markdown, and JSON summaries for Tables 2, 3, 5–9 and Figs. 6, 13:
+Change `--case` across `seed0`–`seed2` / `*-zero` / `*-first`, and use `*109.json` for the 109M scale. To aggregate completed measurements into LaTeX, Markdown, and JSON summaries, edit [`configs/paper/results.example.json`](configs/paper/results.example.json) and run:
 
 ```bash
 worldrep report --results configs/paper/results.example.json --output outputs/report
-```
-
-### Verification and tests
-
-```bash
-worldrep verify
-python -m unittest discover -s tests -v
 ```
 
 ## 5. Environment, citation, and statements
 
 ### Environment
 
-- Python 3.10+ with `numpy`, `PyYAML`, and `torch` for the quickstart example, reporting, and tests (`pip install -e .`).
-- Full Linux + CUDA 12.8 training specifications are pinned under [`environments/README.md`](environments/README.md).
+- Python 3.10+
+- PyTorch, NumPy, and PyYAML (`pip install -e .`)
+- Full Linux + CUDA 12.8 training specifications are listed in [`environments/README.md`](environments/README.md)
 
 ### Citation
 
@@ -183,6 +142,6 @@ python -m unittest discover -s tests -v
 
 ### Statements
 
-This repository builds upon pinned third-party implementations from [LeJEPA / DINOv2](src/worldrep/vendor/), [PRH-Proof](https://github.com/galilai-group/prh-proof), [Stable Pretraining](https://github.com/galilai-group/stable-pretraining), and [Unpaired Rosetta](https://github.com/dominik-schnaus/unpaired-rosetta). Original third-party notices and licenses are retained under `src/worldrep/vendor/`.
+We gratefully acknowledge the authors of [LeJEPA / DINOv2](src/worldrep/vendor/), [PRH-Proof](https://github.com/galilai-group/prh-proof), [Stable Pretraining](https://github.com/galilai-group/stable-pretraining), and [Unpaired Rosetta](https://github.com/dominik-schnaus/unpaired-rosetta). Original notices and licenses for bundled third-party code are retained in `src/worldrep/vendor/`.
 
 Copyright (c) 2026 Shuren Qi, Tianwei Zhang, Xiangyu Chen, Dayang Wang, and Fenglei Fan. Released under the [MIT License](LICENSE). Third-party components remain subject to their respective notices and licenses.

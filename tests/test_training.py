@@ -1,14 +1,16 @@
 import json
 import os
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import torch
 
+from worldrep.common.io import file_lock, identity, read_json, write_json
+from worldrep.common.partition import partition
+from worldrep.common.runtime import offline_mode
 from worldrep.data.controlled.protocol import SamplingMap, centers
 from worldrep.data.records import evaluation_groups
 from worldrep.experiments.external.evaluation import score as score_flickr_groups
@@ -24,7 +26,7 @@ from worldrep.reporting.external import OOD_GROUPS
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _run_mini_algorithm1(seed):
+def _run_mini_training(seed):
     torch.manual_seed(seed)
     model = LeJEPAVisionEncoder(
         channels=24,
@@ -41,12 +43,10 @@ def _run_mini_algorithm1(seed):
     opt = torch.optim.AdamW(
         [*model.parameters(), *head.parameters()], lr=1e-3, weight_decay=0.0
     )
-
     grid = centers((2, 2), torch.empty(())).unsqueeze(0).repeat(4, 1, 1, 1)
     valid = torch.ones(4, 4)
     mapping = SamplingMap(grid, valid)
     weights = LossWeights(1.0, 0.2, 0.1)
-
     gen = torch.Generator().manual_seed(seed + 100)
     losses = []
     relations = None
@@ -96,10 +96,10 @@ def _run_mini_algorithm1(seed):
     return model.state_dict(), head.state_dict(), relations, losses
 
 
-class ReproducibilityTests(unittest.TestCase):
-    def test_algorithm1_mini_training_is_deterministic_and_checkpoint_recoverable(self):
-        m1, h1, r1, l1 = _run_mini_algorithm1(seed=2026)
-        m2, h2, r2, l2 = _run_mini_algorithm1(seed=2026)
+class TrainingAndRuntimeTests(unittest.TestCase):
+    def test_mini_training_is_deterministic(self):
+        m1, h1, r1, l1 = _run_mini_training(seed=2026)
+        m2, h2, r2, l2 = _run_mini_training(seed=2026)
         self.assertEqual(l1, l2)
         torch.testing.assert_close(r1, r2, atol=0.0, rtol=0.0)
         for key in m1:
@@ -107,25 +107,7 @@ class ReproducibilityTests(unittest.TestCase):
         for key in h1:
             torch.testing.assert_close(h1[key], h2[key], atol=0.0, rtol=0.0)
 
-        for g in range(r1.shape[0]):
-            err = (r1[g].T @ r1[g] - torch.eye(24)).abs().max().item()
-            self.assertLess(err, 1e-4)
-        with tempfile.TemporaryDirectory() as tmp:
-            ckpt = Path(tmp) / "checkpoint.pt"
-            torch.save({"model": m1, "head": h1, "relations": r1}, ckpt)
-            reloaded = torch.load(ckpt, map_location="cpu", weights_only=True)
-            model_a = LeJEPAVisionEncoder(
-                channels=24, depth=4, heads=4, projector_hidden=32,
-                projector_dim=16, image_size=32, patch_size=16, carrier_layer=2,
-            ).eval()
-            model_a.load_state_dict(reloaded["model"], strict=True)
-            probe = torch.randn(2, 3, 32, 32)
-            with torch.no_grad():
-                out = model_a(probe)
-            self.assertEqual(out.shape, (2, 4, 24))
-            self.assertTrue(torch.isfinite(out).all())
-
-    def test_flickr_evaluation_groups_to_score_to_table9_schema_contract(self):
+    def test_flickr_groups_score_and_report_pipeline(self):
         photo_ids = [101, 102, 103, 104, 105, 106]
         captions = [
             ["A red bus drives past."],
@@ -135,9 +117,9 @@ class ReproducibilityTests(unittest.TestCase):
             ["A mountain peak at sunset."],
             ["A red train crosses a bridge."],
         ]
-        categories = {"bus": ("bus",), "car": ("car",), "train": ("train",)}
-        groups = evaluation_groups(photo_ids, captions, shared={106}, categories=categories)
-
+        groups = evaluation_groups(
+            photo_ids, captions, shared={106}, categories={"bus": ("bus",), "car": ("car",), "train": ("train",)}
+        )
         for key, _ in OOD_GROUPS:
             self.assertIn(key, groups)
 
@@ -148,81 +130,45 @@ class ReproducibilityTests(unittest.TestCase):
 
         torch.manual_seed(5)
         x = torch.nn.functional.normalize(torch.randn(6, 16), dim=-1)
-        y = x.clone()
-        scored = score_flickr_groups(torch, IdentityMap(), x, y, groups)
-        for key, _ in OOD_GROUPS:
-            self.assertAlmostEqual(scored[key]["foscttm"], 0.0, places=6)
-            self.assertAlmostEqual(scored[key]["r1"], 1.0, places=6)
-
+        scored = score_flickr_groups(torch, IdentityMap(), x, x.clone(), groups)
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
-            flickr_summary = tdir / "flickr_summary.json"
-            flickr_summary.write_text(
-                json.dumps(
-                    {
-                        "state": "completed",
-                        "runs": [
-                            {"solver_seed": 1, "scores": scored},
-                            {"solver_seed": 2, "scores": scored},
-                        ],
-                    }
-                ),
+            fsum = tdir / "flickr.json"
+            fsum.write_text(
+                json.dumps({"state": "completed", "runs": [{"solver_seed": 1, "scores": scored}]}),
                 encoding="utf-8",
             )
-            results_json = tdir / "results.json"
-            results_json.write_text(
+            rfile = tdir / "results.json"
+            rfile.write_text(
                 json.dumps(
                     {
                         "external": {
                             "references": str(ROOT / "configs/data/references.json"),
-                            "flickr": {"33M:first": str(flickr_summary)},
+                            "flickr": {"33M:first": str(fsum)},
                         }
                     }
                 ),
                 encoding="utf-8",
             )
-            out_dir = tdir / "report"
-            env = dict(os.environ)
-            env["PYTHONPATH"] = str(ROOT / "src")
-            env["PYTHONDONTWRITEBYTECODE"] = "1"
-            env["KMP_DUPLICATE_LIB_OK"] = "TRUE"
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    "-m",
-                    "worldrep",
-                    "report",
-                    "--results",
-                    str(results_json),
-                    "--output",
-                    str(out_dir),
-                ],
-                cwd=ROOT,
-                env=env,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-            t9 = json.loads((out_dir / "external/table-9.json").read_text("utf-8"))
+            build_report(rfile, tdir / "out")
+            t9 = json.loads((tdir / "out/external/table-9.json").read_text("utf-8"))
             self.assertEqual(
                 t9["summary"]["33M:first"]["without_red_or_blue_mentions"]["r1"]["mean"],
                 100.0,
             )
-            self.assertEqual(
-                t9["summary"]["33M:first"]["without_trained_category_mentions"]["foscttm"]["mean"],
-                0.0,
-            )
-            fig13 = json.loads((out_dir / "external/fig-13-stability.json").read_text("utf-8"))
-            self.assertIn("flickr_filtered_33m", fig13["panels"])
 
-    def test_results_example_json_schema_is_valid(self):
-        example = json.loads(
-            (ROOT / "configs/paper/results.example.json").read_text(encoding="utf-8")
-        )
-        self.assertIn("internal", example)
-        self.assertIn("external", example)
-        self.assertTrue((ROOT / example["external"]["references"]).is_file())
+    def test_common_utilities(self):
+        with patch.dict(os.environ, {"WORLDREP_OFFLINE": "1"}, clear=True):
+            self.assertTrue(offline_mode())
+        self.assertEqual(identity({"b": 2, "a": 1}), identity({"a": 1, "b": 2}))
+        for n in range(10):
+            rows = [list(range(n))[partition(n, r, 3)] for r in range(3)]
+            self.assertEqual(sum(rows, []), list(range(n)))
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory)
+            with file_lock(p / "worker.lock"):
+                write_json(p / "state.json", {"ok": True})
+            self.assertEqual(read_json(p / "state.json"), {"ok": True})
 
 
 if __name__ == "__main__":

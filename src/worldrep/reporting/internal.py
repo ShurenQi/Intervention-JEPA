@@ -436,12 +436,10 @@ def build_fig6_estimation(root, spec):
             curves[base][prim] = [
                 dict(
                     n=row["originals"],
-                    e_risk_mean=row.get("e_risk_mean", row["mean"]),
-                    e_risk_p10_p90=row.get(
-                        "e_risk_p10_p90", row["repeated_subset_p10_p90"]
-                    ),
-                    e_op_mean=row.get("e_op_mean", row["action_variability_mean"]),
-                    e_op_p10_p90=row.get("e_op_p10_p90"),
+                    e_risk_mean=row["e_risk_mean"],
+                    e_risk_p10_p90=row["e_risk_p10_p90"],
+                    e_op_mean=row["e_op_mean"],
+                    e_op_p10_p90=row["e_op_p10_p90"],
                 )
                 for row in rows
             ]
